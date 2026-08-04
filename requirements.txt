@@ -1,0 +1,7 @@
+pyarrow==14.0.0
+huggingface-hub==0.20.0
+pillow==10.0.0
+numpy==1.26.0
+transformers==4.35.0
+torch==2.1.0
+tqdm==4.66.0
