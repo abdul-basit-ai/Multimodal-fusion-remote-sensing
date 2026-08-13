@@ -1,0 +1,46 @@
+[
+  {
+    "task_type": "localization",
+    "source": "optical",
+    "layer": "mid",
+    "checkpoint": "v2",
+    "n_train": 22,
+    "n_test": 9,
+    "n_classes": 4,
+    "probe_accuracy": 0.3333,
+    "low_confidence": false
+  },
+  {
+    "task_type": "localization",
+    "source": "optical",
+    "layer": "last",
+    "checkpoint": "v2",
+    "n_train": 22,
+    "n_test": 9,
+    "n_classes": 4,
+    "probe_accuracy": 0.5556,
+    "low_confidence": false
+  },
+  {
+    "task_type": "localization",
+    "source": "sar",
+    "layer": "mid",
+    "checkpoint": "v2",
+    "n_train": 22,
+    "n_test": 9,
+    "n_classes": 4,
+    "probe_accuracy": 0.5556,
+    "low_confidence": false
+  },
+  {
+    "task_type": "localization",
+    "source": "sar",
+    "layer": "last",
+    "checkpoint": "v2",
+    "n_train": 22,
+    "n_test": 9,
+    "n_classes": 4,
+    "probe_accuracy": 0.4444,
+    "low_confidence": false
+  }
+]

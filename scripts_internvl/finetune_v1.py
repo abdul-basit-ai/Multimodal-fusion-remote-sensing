@@ -1,0 +1,243 @@
+"""
+V1: Image-only LoRA fine-tuning (metadata stripped from questions).
+Uses all 13,996 train examples from track_a_mini/.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+from functools import partial
+from pathlib import Path
+
+# Clean SLURM distributed env vars so single-GPU Trainer doesn't try DDP
+for _v in ("WORLD_SIZE", "RANK", "LOCAL_RANK", "MASTER_ADDR", "MASTER_PORT"):
+    os.environ.pop(_v, None)
+
+import torch
+from torch.utils.data import Dataset
+from transformers import AutoModel, AutoTokenizer, TrainingArguments, Trainer
+from peft import LoraConfig, get_peft_model, TaskType
+
+from internvl_common import (
+    MODEL_ID,
+    IMAGE_KEY_ORDER,
+    build_multi_image_pixel_values,
+    build_multi_image_question,
+    build_prompt_texts,
+    expand_image_tokens,
+)
+
+
+def strip_metadata_and_tags(question: str) -> str:
+    """Remove InternVL tags and any metadata prefix — V1 sees images only."""
+    q = question.replace("<image>", "")
+    q = re.sub(r"\[[\w._]+\]\s*", "", q).strip()
+    # Strip metadata lines like "Sensor: ...", "Resolution: ..." at start
+    q = re.sub(r"^(Sensor|Resolution|Location|Date|tile)[^.]*\.\s*", "", q, flags=re.IGNORECASE).strip()
+    return q
+
+
+class SFTDataset(Dataset):
+    def __init__(self, jsonl_path, image_root, tokenizer, max_tiles=6):
+        self.tokenizer = tokenizer
+        self.image_root = Path(image_root)
+        self.max_tiles = max_tiles
+        self.records = []
+        with open(jsonl_path) as f:
+            for line in f:
+                rec = json.loads(line.strip())
+                if rec.get("answer"):
+                    self.records.append(rec)
+        print(f"Loaded {len(self.records)} examples from {jsonl_path}")
+
+    def __len__(self):
+        return len(self.records)
+
+    def __getitem__(self, idx):
+        rec = self.records[idx]
+        image_paths = rec.get("image_paths", {})
+        question = strip_metadata_and_tags(rec.get("question", ""))
+        answer = rec.get("answer", "")
+
+        pixel_values, num_patches_list = build_multi_image_pixel_values(
+            image_paths, self.image_root, IMAGE_KEY_ORDER, max_tiles=self.max_tiles
+        )
+        full_question = build_multi_image_question(question, num_patches_list)
+        full_question = expand_image_tokens(full_question, num_patches_list)
+
+        prompt_only, full_text = build_prompt_texts(full_question, answer)
+        prompt_ids = self.tokenizer(prompt_only, return_tensors="pt").input_ids[0]
+        full_ids = self.tokenizer(full_text, return_tensors="pt").input_ids[0]
+
+        labels = full_ids.clone()
+        labels[: prompt_ids.shape[0]] = -100
+
+        return {
+            "input_ids": full_ids,
+            "attention_mask": torch.ones_like(full_ids),
+            "labels": labels,
+            "pixel_values": pixel_values,
+            "image_flags": torch.ones(pixel_values.shape[0], dtype=torch.long),
+        }
+
+
+def collate_fn(batch, pad_token_id):
+    input_ids = torch.nn.utils.rnn.pad_sequence(
+        [b["input_ids"] for b in batch], batch_first=True, padding_value=pad_token_id
+    )
+    attention_mask = torch.nn.utils.rnn.pad_sequence(
+        [b["attention_mask"] for b in batch], batch_first=True, padding_value=0
+    )
+    labels = torch.nn.utils.rnn.pad_sequence(
+        [b["labels"] for b in batch], batch_first=True, padding_value=-100
+    )
+    pixel_values = torch.cat([b["pixel_values"] for b in batch], dim=0)
+    image_flags = torch.cat([b["image_flags"] for b in batch], dim=0).unsqueeze(-1)
+
+    return {
+        "input_ids": input_ids,
+        "attention_mask": attention_mask,
+        "labels": labels,
+        "pixel_values": pixel_values,
+        "image_flags": image_flags,
+    }
+
+
+def patch_internvl_forward(model):
+    """Monkey-patch InternVLChatModel.forward to accept and ignore extra kwargs."""
+    original_forward = model.forward
+
+    def patched_forward(
+        pixel_values=None,
+        input_ids=None,
+        attention_mask=None,
+        position_ids=None,
+        image_flags=None,
+        labels=None,
+        **kwargs  # Accept and ignore extra kwargs like inputs_embeds
+    ):
+        return original_forward(
+            pixel_values=pixel_values,
+            input_ids=input_ids,
+            attention_mask=attention_mask,
+            position_ids=position_ids,
+            image_flags=image_flags,
+            labels=labels,
+        )
+
+    model.forward = patched_forward
+    return model
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data_dir", default="track_a_mini")
+    parser.add_argument("--image_root", default=".")
+    parser.add_argument("--output_dir", default="outputs/internvl_lora_v1")
+    parser.add_argument("--epochs", type=int, default=3)
+    parser.add_argument("--per_device_batch", type=int, default=4)
+    parser.add_argument("--grad_accum", type=int, default=4)
+    parser.add_argument("--lr", type=float, default=2e-4)
+    parser.add_argument("--eval_steps", type=int, default=500)
+    args = parser.parse_args()
+
+    print("=" * 60)
+    print("V1: Image-Only LoRA Fine-Tuning")
+    print("=" * 60)
+
+    # Load model
+    print(f"Loading model: {MODEL_ID}")
+    model = AutoModel.from_pretrained(
+        MODEL_ID,
+        dtype=torch.bfloat16,
+        trust_remote_code=True,
+        low_cpu_mem_usage=True,
+    )
+    model.cuda()
+    model.enable_input_require_grads()
+    patch_internvl_forward(model)  # Accept extra kwargs from PEFT/Trainer
+
+    # Freeze vision encoder (mlp1 projector stays trainable)
+    for param in model.vision_model.parameters():
+        param.requires_grad = False
+    print("Vision encoder frozen.")
+
+    # Tokenizer — load BEFORE PEFT so we can set img_context_token_id on base model
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, trust_remote_code=True, use_fast=False)
+
+    # CRITICAL: Set img_context_token_id BEFORE PEFT wrap (model.forward uses it)
+    model.img_context_token_id = tokenizer.convert_tokens_to_ids("<IMG_CONTEXT>")
+    print(f"Set img_context_token_id = {model.img_context_token_id}")
+
+    # LoRA config — all linear layers including VL projector
+    # FEATURE_EXTRACTION -> generic PeftModel (plain passthrough forward);
+    # CAUSAL_LM wrapper injects inputs_embeds=... which InternVLChatModel.forward() rejects
+    lora_config = LoraConfig(
+        task_type=TaskType.FEATURE_EXTRACTION,
+        r=32,
+        lora_alpha=64,
+        lora_dropout=0.05,
+        target_modules=[
+            "q_proj", "k_proj", "v_proj", "o_proj",
+            "gate_proj", "up_proj", "down_proj",
+        ],
+    )
+    model = get_peft_model(model, lora_config)
+    model.print_trainable_parameters()
+
+    # Datasets
+    data_dir = Path(args.data_dir)
+    train_ds = SFTDataset(data_dir / "train.jsonl", args.image_root, tokenizer)
+    val_ds = SFTDataset(data_dir / "val.jsonl", args.image_root, tokenizer)
+
+    total_steps = (len(train_ds) // (args.per_device_batch * args.grad_accum)) * args.epochs
+    warmup_steps = int(total_steps * 0.05)
+    print(f"Total steps: {total_steps}, warmup: {warmup_steps}")
+
+    training_args = TrainingArguments(
+        output_dir=args.output_dir,
+        num_train_epochs=args.epochs,
+        per_device_train_batch_size=args.per_device_batch,
+        per_device_eval_batch_size=args.per_device_batch,
+        gradient_accumulation_steps=args.grad_accum,
+        learning_rate=args.lr,
+        lr_scheduler_type="cosine",
+        warmup_steps=warmup_steps,
+        bf16=True,
+        gradient_checkpointing=True,
+        eval_strategy="steps",
+        eval_steps=args.eval_steps,
+        save_strategy="steps",
+        save_steps=args.eval_steps,
+        save_total_limit=2,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        logging_steps=50,
+        report_to="none",
+        dataloader_num_workers=4,
+        remove_unused_columns=False,
+    )
+
+    trainer = Trainer(
+        model=model,
+        args=training_args,
+        train_dataset=train_ds,
+        eval_dataset=val_ds,
+        data_collator=partial(collate_fn, pad_token_id=tokenizer.pad_token_id),
+    )
+
+    print("Starting training...")
+    trainer.train()
+
+    # Save final adapter
+    final_dir = Path(args.output_dir) / "final_adapter"
+    model.save_pretrained(str(final_dir))
+    tokenizer.save_pretrained(str(final_dir))
+    print(f"Final adapter saved to {final_dir}")
+
+
+if __name__ == "__main__":
+    main()

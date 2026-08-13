@@ -1,9 +1,23 @@
-# Data & Outputs
+# Data & Outputs (keep summary JSON/CSV, exclude large files)
 outputs/**/*.pt
-outputs/**/*.csv
 outputs/**/images/
 outputs/**/*.pkl
 outputs/**/*.pth
+outputs/**/predictions.jsonl
+outputs/**/per_example.jsonl
+outputs/**/preds_*.jsonl
+outputs/**/test*_per_example.jsonl
+outputs/**/ablation_*.jsonl
+outputs/**/counterfactual_*.jsonl
+outputs/**/ablation_no_*.jsonl
+outputs/**/blank_448.png
+outputs/**/test*_qwen_eval.jsonl
+outputs/**/test*_internvl_eval.jsonl
+outputs/**/test3_attention.jsonl
+
+# Adapter weights (too large for git)
+outputs/lora_*/
+outputs/internvl_lora_*/
 
 # HuggingFace cache
 .cache/

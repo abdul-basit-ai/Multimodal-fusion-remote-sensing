@@ -1,0 +1,222 @@
+"""
+V1: Image-only LoRA fine-tuning (metadata stripped from questions).
+Uses all 13,996 train examples from track_a_mini/.
+"""
+
+import argparse
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+# Clean SLURM distributed env vars so single-GPU Trainer doesn't try DDP
+for _v in ("WORLD_SIZE", "RANK", "LOCAL_RANK", "MASTER_ADDR", "MASTER_PORT"):
+    os.environ.pop(_v, None)
+
+import torch
+from torch.utils.data import Dataset
+from transformers import (
+    AutoProcessor,
+    Qwen2_5_VLForConditionalGeneration,
+    TrainingArguments,
+    Trainer,
+)
+from peft import LoraConfig, get_peft_model, TaskType
+from qwen_vl_utils import process_vision_info
+
+MODEL_ID = "Qwen/Qwen2.5-VL-7B-Instruct"
+IMAGE_KEY_ORDER = ["optical", "sar", "optical_ms", "thermal", "temporal_before", "temporal_after"]
+
+
+def strip_metadata_and_tags(question: str) -> str:
+    """Remove InternVL tags and any metadata prefix — V1 sees images only."""
+    q = question.replace("<image>", "")
+    q = re.sub(r"\[[\w._]+\]\s*", "", q).strip()
+    # Strip metadata lines like "Sensor: ...", "Resolution: ..." at start
+    q = re.sub(r"^(Sensor|Resolution|Location|Date|tile)[^.]*\.\s*", "", q, flags=re.IGNORECASE).strip()
+    return q
+
+
+class SFTDataset(Dataset):
+    def __init__(self, jsonl_path, image_root, processor, max_pixels=1003520):
+        self.processor = processor
+        self.image_root = Path(image_root)
+        self.max_pixels = max_pixels
+        self.records = []
+        with open(jsonl_path) as f:
+            for line in f:
+                rec = json.loads(line.strip())
+                if rec.get("answer"):
+                    self.records.append(rec)
+        print(f"Loaded {len(self.records)} examples from {jsonl_path}")
+
+    def __len__(self):
+        return len(self.records)
+
+    def __getitem__(self, idx):
+        rec = self.records[idx]
+        image_paths = rec.get("image_paths", {})
+        question = strip_metadata_and_tags(rec.get("question", ""))
+        answer = rec.get("answer", "")
+
+        content = []
+        for key in IMAGE_KEY_ORDER:
+            p = image_paths.get(key)
+            if p:
+                abs_path = (self.image_root / p).resolve()
+                content.append({"type": "image", "image": f"file://{abs_path}"})
+        content.append({"type": "text", "text": question})
+
+        messages = [
+            {"role": "user", "content": content},
+            {"role": "assistant", "content": [{"type": "text", "text": answer}]},
+        ]
+
+        text = self.processor.apply_chat_template(messages, tokenize=False, add_generation_prompt=False)
+        prompt_only = self.processor.apply_chat_template(
+            [messages[0]], tokenize=False, add_generation_prompt=True
+        )
+        image_inputs, video_inputs = process_vision_info(messages)
+        inputs = self.processor(
+            text=[text],
+            images=image_inputs,
+            videos=video_inputs,
+            padding=True,
+            return_tensors="pt",
+        )
+        inputs = {k: v.squeeze(0) for k, v in inputs.items()}
+        labels = inputs["input_ids"].clone()
+        prompt_ids = self.processor.tokenizer(prompt_only, return_tensors="pt").input_ids
+        labels[:prompt_ids.shape[1]] = -100
+        inputs["labels"] = labels
+        return inputs
+
+
+def collate_fn(batch):
+    keys = batch[0].keys()
+    collated = {}
+    seq_keys = {"input_ids", "attention_mask", "labels", "mm_token_type_ids"}
+    grid_keys = {"image_grid_thw", "video_grid_thw"}
+    vision_keys = {"pixel_values", "pixel_values_videos"}
+
+    for k in keys:
+        tensors = [b[k] for b in batch if k in b and b[k] is not None]
+        if not tensors:
+            continue
+
+        if k in seq_keys:
+            pad_val = -100 if k == "labels" else 0
+            collated[k] = torch.nn.utils.rnn.pad_sequence(tensors, batch_first=True, padding_value=pad_val)
+        elif k in grid_keys:
+            normalized = [t if t.dim() == 2 else t.unsqueeze(0) for t in tensors]
+            collated[k] = torch.cat(normalized, dim=0)
+        elif k in vision_keys:
+            collated[k] = torch.cat(tensors, dim=0)
+        elif tensors[0].dim() == 0:
+            collated[k] = torch.stack(tensors)
+        else:
+            collated[k] = torch.nn.utils.rnn.pad_sequence(tensors, batch_first=True, padding_value=0)
+    return collated
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--data_dir", default="track_a_mini")
+    parser.add_argument("--image_root", default=".")
+    parser.add_argument("--output_dir", default="outputs/lora_v1")
+    parser.add_argument("--epochs", type=int, default=3)
+    parser.add_argument("--per_device_batch", type=int, default=4)
+    parser.add_argument("--grad_accum", type=int, default=4)
+    parser.add_argument("--lr", type=float, default=2e-4)
+    parser.add_argument("--eval_steps", type=int, default=500)
+    args = parser.parse_args()
+
+    print("=" * 60)
+    print("V1: Image-Only LoRA Fine-Tuning")
+    print("=" * 60)
+
+    # Load model
+    print(f"Loading model: {MODEL_ID}")
+    model = Qwen2_5_VLForConditionalGeneration.from_pretrained(
+        MODEL_ID,
+        torch_dtype=torch.bfloat16,
+        attn_implementation="sdpa",
+    )
+
+    # Freeze vision encoder
+    for param in model.model.visual.parameters():
+        param.requires_grad = False
+    print("Vision encoder frozen.")
+
+    # LoRA config — all linear layers including VL projector
+    lora_config = LoraConfig(
+        task_type=TaskType.CAUSAL_LM,
+        r=32,
+        lora_alpha=64,
+        lora_dropout=0.05,
+        target_modules=[
+            "q_proj", "k_proj", "v_proj", "o_proj",
+            "gate_proj", "up_proj", "down_proj",
+        ],
+    )
+    model = get_peft_model(model, lora_config)
+    model.print_trainable_parameters()
+
+    # Processor
+    processor = AutoProcessor.from_pretrained(MODEL_ID)
+
+    # Datasets
+    data_dir = Path(args.data_dir)
+    train_ds = SFTDataset(data_dir / "train.jsonl", args.image_root, processor)
+    val_ds = SFTDataset(data_dir / "val.jsonl", args.image_root, processor)
+
+    total_steps = (len(train_ds) // (args.per_device_batch * args.grad_accum)) * args.epochs
+    warmup_steps = int(total_steps * 0.05)
+    print(f"Total steps: {total_steps}, warmup: {warmup_steps}")
+
+    training_args = TrainingArguments(
+        output_dir=args.output_dir,
+        num_train_epochs=args.epochs,
+        per_device_train_batch_size=args.per_device_batch,
+        per_device_eval_batch_size=args.per_device_batch,
+        gradient_accumulation_steps=args.grad_accum,
+        learning_rate=args.lr,
+        lr_scheduler_type="cosine",
+        warmup_steps=warmup_steps,
+        bf16=True,
+        gradient_checkpointing=True,
+        eval_strategy="steps",
+        eval_steps=args.eval_steps,
+        save_strategy="steps",
+        save_steps=args.eval_steps,
+        save_total_limit=2,
+        load_best_model_at_end=True,
+        metric_for_best_model="eval_loss",
+        greater_is_better=False,
+        logging_steps=50,
+        report_to="none",
+        dataloader_num_workers=4,
+        remove_unused_columns=False,
+    )
+
+    trainer = Trainer(
+        model=model,
+        args=training_args,
+        train_dataset=train_ds,
+        eval_dataset=val_ds,
+        data_collator=collate_fn,
+    )
+
+    print("Starting training...")
+    trainer.train()
+
+    # Save final adapter
+    final_dir = Path(args.output_dir) / "final_adapter"
+    model.save_pretrained(str(final_dir))
+    processor.save_pretrained(str(final_dir))
+    print(f"Final adapter saved to {final_dir}")
+
+
+if __name__ == "__main__":
+    main()

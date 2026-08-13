@@ -1,340 +1,338 @@
 # Multimodal Fusion for Remote Sensing
 
-A comprehensive framework for building, processing, and fine-tuning multimodal vision-language models on remote sensing datasets.
+A complete pipeline for curating multimodal remote sensing datasets, fine-tuning vision-language models (Qwen2.5-VL-7B and InternVL3.5-8B) with LoRA, and rigorously evaluating whether these models actually use visual information through a five-test ablation study.
 
-**Status:** ✅ Active development | Latest: EarthDial-Mini (19,995 examples, 4 modalities)
+**Key finding:** Both models overwhelmingly ignore images for paired optical+SAR data — producing nearly identical outputs with and without visual input. Fine-tuning makes this worse, not better.
+
+---
+
+## Table of Contents
+
+- [Overview](#overview)
+- [Dataset: EarthDial-Mini](#dataset-earthdial-mini)
+- [Models and Fine-Tuning](#models-and-fine-tuning)
+- [Evaluation Results](#evaluation-results)
+- [Phase 4: Ablation Study](#phase-4-ablation-study)
+- [Repository Structure](#repository-structure)
+- [Usage](#usage)
+- [Citation](#citation)
 
 ---
 
 ## Overview
 
-This repository contains tools and workflows for:
-- **Selective data curation** from large remote sensing datasets (HuggingFace hub)
-- **Multimodal dataset assembly** (RGB, SAR, optical multispectral, paired cross-modal)
-- **Schema standardization** (InternVL-style conversation format for VLM fine-tuning)
-- **Reproducible pipelines** with fixed seeds and verifiable quotas
-- **Quality assurance** (overlap detection, ceiling validation, spot-checking)
+This project investigates whether multimodal vision-language models genuinely learn cross-modal reasoning from remote sensing data, or simply rely on text. The pipeline consists of four phases:
 
-**Current focus:** Building instruction-tuning datasets that force models to learn true multimodal reasoning (SAR, optical, paired) rather than falling back to RGB-dominant patterns.
+1. **Dataset curation** — Build a 20K-example multimodal instruction-tuning dataset from EarthDial (RGB, SAR, optical multispectral, paired cross-modal)
+2. **LoRA fine-tuning** — Three progressive training configurations per model (image-only, image+metadata, full fusion with oversampling)
+3. **Evaluation** — Automated metrics across modalities and task types
+4. **Ablation study** — Five diagnostic tests that decompose whether models encode, attend to, and causally use image information
 
 ---
 
-## Quick Start
+## Dataset: EarthDial-Mini
 
-### Prerequisites
-- Python 3.9+
-- PyArrow, HuggingFace Hub, Pillow, NumPy
-- ~100 GB disk space (for downloads + outputs)
+Built from [akshaydudhane/EarthDial-Dataset](https://huggingface.co/datasets/akshaydudhane/EarthDial-Dataset) via a 7-stage pipeline (`scripts/build_dataset_new.py`).
 
-### Installation
-
-```bash
-git clone https://github.com/YOUR_USERNAME/multimodal-fusion-remote-sensing.git
-cd multimodal-fusion-remote-sensing
-pip install -r requirements.txt
-```
-
-### Build EarthDial-Mini Dataset (7 stages)
-
-```bash
-cd scripts/
-
-# 1. Explore repo structure & bucket by modality
-python3 build_dataset_new.py explore
-
-# 2. Review proposed quota allocation
-python3 build_dataset_new.py plan
-
-# 3. Download selected folders (~58 GB)
-python3 build_dataset_new.py download
-
-# 4. Compute S1/S2 pairing ceiling
-python3 build_dataset_new.py pair_index
-
-# 5. (Optional) Check temporal overlap
-python3 build_dataset_new.py temporal_audit
-
-# 6. Build dataset: load → shuffle → quota → schema → split
-python3 build_dataset_new.py build --target 20000
-
-# 7. Generate spot-check HTML (visual validation)
-python3 build_dataset_new.py validate
-```
-
-### Output
-```
-track_a_mini/
-├── train.jsonl      (13,996 examples)
-├── val.jsonl        (2,999 examples)
-├── test.jsonl       (3,000 examples)
-├── images/          (19,995 PNG files)
-├── paired_keys.json (9,071 S1/S2 tile pairs)
-└── spot_check.html  (24-sample visual review)
-```
-
----
-
-## Dataset Specifications
-
-| Bucket | Quota | Achieved | Task Types |
+| Modality | Quota | Achieved | Task Types |
 |---|---|---|---|
 | RGB | 8,000 | 7,999 | Classification, captioning, VQA, multi-turn dialog |
 | SAR (Sentinel-1) | 6,000 | 6,000 | Localization, bbox reasoning, spatial VQA |
 | Optical MS (Sentinel-2) | 4,000 | 3,996 | Localization, multispectral VQA, EuroSAT classification |
 | RGB+SAR Paired | 2,000 | 2,000 | Cross-modal reasoning, tile matching |
-| **Total** | **20,000** | **19,995** | Multi-task instruction-following |
+| **Total** | **20,000** | **19,995** | |
 
-**Schema:** InternVL-style JSON conversations
-```json
-{
-  "image_paths": {"optical": "path.png", "sar": null},
-  "metadata": {"sensor": "hr_rgb_0.5", "resolution_m": 0.5},
-  "question": "What is the road like...",
-  "answer": "The road appears to be...",
-  "source_modality_tag": "rgb",
-  "source_folder": "stage1/naip_vlm/..."
-}
-```
+Split: 70/15/15 train/val/test (13,996 / 2,999 / 3,000 examples).
+
+A v4 paired-only dataset (`track_a_mini_paired_v4/`) was also built with ~1,200 examples for targeted cross-modal training.
 
 ---
 
-## Key Features
+## Models and Fine-Tuning
 
-### ✅ Modality Diversity
-- **RGB:** NWPU-RESISC45, UC Merced, NAIP aerial imagery
-- **SAR:** Sentinel-1 VH-polarization with localization & VQA
-- **Optical MS:** Sentinel-2 RGB + EuroSAT 10-class classification
-- **Paired:** 9,071 verified S1/S2 tile intersections
+### Models
 
-### ✅ Instruction Diversity
-- Classification (45 NWPU, 21 UC Merced, 10 EuroSAT classes)
-- Image captioning (NWPU, UC Merced captions)
-- Visual QA (UC Merced: 57K → 857 sampled with uniform shuffle)
-- Multi-turn dialog (NAIP: 4,139 images → 11,227 splits, capped at 2 turns/image)
-- Spatial localization & bounding-box reasoning (Sentinel-1/2)
+| Model | Architecture | Parameters | Image Processing |
+|---|---|---|---|
+| **Qwen2.5-VL-7B-Instruct** | Qwen2.5-VL | 7B | `AutoProcessor` + `process_vision_info` |
+| **InternVL3.5-8B** | InternVL3 | 8B | Dynamic 448x448 tiling + `model.chat()` API |
 
-### ✅ Quality Assurance
-- **Overlap detection:** 0% image duplication across UCM 3-way (Classification, Captions, VQA)
-- **Ceiling verification:** 9,071 S1/S2 pairs (vs. 2,000 quota, 22% utilization)
-- **Shuffle validation:** Post-shuffle unique-image count matches theoretical expectation (birthday problem)
-- **Schema mismatch fallback:** EuroSAT mixed schemas handled gracefully (jpg shards only)
-- **Spot-check HTML:** 24 random samples for visual validation
+### LoRA Training Configurations
 
-### ✅ Reproducibility
-- **Fixed seed:** 42 throughout (shuffle, sampling)
-- **Verifiable quotas:** All 23 folders have explicit row counts pre-download
-- **PyArrow IPC:** No HF datasets (PIL crash risk) — pure Arrow binary reading
-- **Lazy deserialization:** Only needed rows loaded (57K UCM_VQA example: ×100 memory savings)
+| Version | Input Configuration | Details |
+|---|---|---|
+| **v1** | Images only | Metadata stripped from questions — tests pure visual understanding |
+| **v2** | Images + metadata | Full question with sensor/resolution/location prefix |
+| **v3** | Images + metadata + paired oversampling | Paired examples drawn ~3x more often via `WeightedRandomSampler` |
+| **v4** | Paired-only dataset | Trained exclusively on `track_a_mini_paired_v4` (~1,200 paired examples) |
 
-### ✅ Robustness
-- **PyArrow offset overflow fix:** slice-per-row instead of take() for large binary columns
-- **EuroSAT schema mismatch fix:** concat fallback on mixed schemas
-- **Row-level quota:** No folder-size assumptions; works for 857 or 57K rows
-- **Escape hatch:** GeoChat part1 dropped, part2 override absorbs quota
+All training uses LoRA (rank 64, alpha 128) on the language model layers, with the vision encoder frozen.
 
 ---
 
-## Technical Pipeline
+## Evaluation Results
 
-### Stage 1: Explore
-List HF repo files, bucket by modality keywords. Output: file list + folder heuristics.
+Evaluated on the 3,000-example test split across all modalities and task types.
 
-### Stage 2: Plan
-Print selected folders & quotas for human review.
+### Qwen2.5-VL
 
-### Stage 3: Download
-Selective `snapshot_download` of 23 folders (58.4 GB via HF API).
+| Version | Classification Acc | Token F1 | Exact Match | BLEU-4 | ROUGE-L |
+|---|---|---|---|---|---|
+| v1 (image only) | 85.0% | 0.657 | 0.247 | 0.187 | 0.434 |
+| v2 (+ metadata) | **87.7%** | 0.654 | 0.252 | 0.167 | 0.414 |
+| v3 (+ oversample) | 84.5% | 0.652 | 0.253 | 0.181 | 0.427 |
+| v4 (paired only) | 36.2% | 0.569 | 0.077 | 0.022 | 0.182 |
 
-### Stage 4: Pair Index
-Compute tile-key intersection (S1 × S2) for cross-modal pairing. Verified ceiling: 9,071 pairs.
+### InternVL3.5-8B
 
-### Stage 5: Temporal Audit
-(Optional) Check temporal/change-detection shards for overlap. Skipped if no temporal folders selected.
+| Version | Classification Acc | Token F1 | Exact Match | BLEU-4 | ROUGE-L |
+|---|---|---|---|---|---|
+| v1 (image only) | 88.2% | 0.680 | 0.290 | 0.212 | 0.451 |
+| v2 (+ metadata) | **89.8%** | 0.680 | 0.289 | 0.204 | 0.447 |
+| v3 (+ oversample) | 84.2% | 0.670 | 0.281 | 0.173 | 0.415 |
 
-### Stage 6: Build
-- Load shards (PyArrow IPC)
-- **Shuffle rows** (seed=42) before quota → uniform sampling
-- Apply per-folder quotas
-- Expand NAIP multi-turn (cap at 2 QA per image)
-- Write images + JSONL
-- 70/15/15 train/val/test split
+**Observations:**
+- InternVL consistently outperforms Qwen across all metrics
+- v2 (adding metadata) yields the best classification accuracy for both models
+- v3 oversampling does not improve overall metrics and slightly hurts performance
+- v4 (paired-only training with ~1,200 examples) causes catastrophic degradation for Qwen — the small dataset size is insufficient
 
-**Key fixes:**
-- Lazy row deserialization (limit param)
-- PyArrow offset overflow workaround
-- EuroSAT schema mismatch fallback
-- Image field fallback chain
+### Performance by Modality (best checkpoint per model)
 
-### Stage 7: Validate
-Generate spot_check.html with 25 random samples per modality tag.
+| Modality | Qwen v2 F1 | InternVL v2 F1 |
+|---|---|---|
+| SAR | 0.863 | 0.879 |
+| RGB | 0.596 | 0.643 |
+| Paired | 0.496 | 0.518 |
+| Optical MS | 0.489 | 0.506 |
+
+Paired data consistently has the lowest performance — an early signal that cross-modal fusion is not working well.
 
 ---
 
-## Design Decisions
+## Phase 4: Ablation Study
 
-| Challenge | Solution |
+The core contribution. Five diagnostic tests evaluate whether models genuinely use visual information on paired optical+SAR data, run across all checkpoints (zero-shot, v1, v2, v3) for both models.
+
+### Test 1: Modality Importance Scores (MIS)
+
+Measures the causal contribution of each input modality by comparing model output with vs. without each component. MIS near 0 means the modality has no causal effect on the output.
+
+**Average MIS on paired localization data (n=100):**
+
+| Checkpoint | Qwen MIS_image | InternVL MIS_image |
+|---|---|---|
+| zero_shot | +0.055 | -0.004 |
+| v1 | -0.013 | +0.011 |
+| v2 | -0.011 | +0.016 |
+| v3 | +0.007 | +0.007 |
+
+All values are within +/-0.06 — effectively zero. Images have no meaningful causal impact on model outputs for paired data. Metadata MIS is exactly 0.0 in all conditions.
+
+### Test 2: Counterfactual Sensitivity
+
+Swaps images or metadata between different examples and measures how often the model's output changes (flip rate). High flip rate = sensitive to that input.
+
+| Checkpoint | Qwen Img Flip | Qwen Meta Flip | InternVL Img Flip | InternVL Meta Flip |
+|---|---|---|---|---|
+| zero_shot | 98.7% | 98.9% | 81.9% | 93.3% |
+| v1 | 82.4% | 91.5% | 65.6% | 86.7% |
+| v2 | 85.3% | 89.2% | 65.6% | 86.2% |
+| v3 | 69.2% | 79.8% | 65.3% | 83.4% |
+
+Models are sensitive to swaps but metadata consistently produces higher flip rates than images. Fine-tuning reduces sensitivity, particularly for Qwen.
+
+### Test 3: Attention Distribution
+
+Measures what fraction of the model's attention goes to image tokens vs. text tokens.
+
+| Checkpoint | Qwen Image Attn | Qwen Text Attn | InternVL Image Attn | InternVL Text Attn |
+|---|---|---|---|---|
+| zero_shot | 19.5% | 80.5% | 5.6% | 94.4% |
+| v1 | 10.3% | 89.7% | 4.2% | 95.8% |
+| v2 | 9.5% | 90.6% | 4.7% | 95.4% |
+| v3 | 7.5% | 92.5% | 5.9% | 94.1% |
+
+Both models are overwhelmingly text-dominant. Qwen's image attention drops from 19.5% to 7.5% with fine-tuning — LoRA actively teaches the model to attend less to images. InternVL is even more text-dominant at 94-96% throughout.
+
+### Test 4: Structured Breakdown
+
+Compares multimodal performance against unimodal baselines (best single-modality score) per example.
+
+| Checkpoint | Qwen % Multimodal Worse | InternVL % Multimodal Worse |
+|---|---|---|
+| zero_shot | 58.3% | 45.2% |
+| v1 | 47.0% | 41.7% |
+| v2 | 54.8% | 40.5% |
+| v3 | 47.0% | 44.6% |
+
+40-58% of examples perform **worse** with multimodal input than with the best single modality alone. Adding the second image is not just unhelpful — it actively degrades performance for a large fraction of examples.
+
+### Test 5: Probing (Decodability vs. Behavioral Reliance)
+
+Trains linear probes on hidden states extracted from image token positions to predict task labels. Compares probe accuracy (what information is *encoded*) against MIS (what information is *used*).
+
+**Best probe accuracies (localization, 4 classes, random baseline = 25%):**
+
+| Model | Best Probe Acc | Source | Layer | Corresponding MIS |
+|---|---|---|---|---|
+| Qwen v1 | 55.6% | SAR | last | +0.003 |
+| InternVL v1 | 55.6% | SAR | last | -0.003 |
+| InternVL v2 | 55.6% | optical | last | -0.003 |
+| InternVL v2 | 55.6% | SAR | mid | +0.004 |
+
+These are **"encodes but doesn't use"** cases: the model's internal representations contain task-relevant information from images (probe accuracy well above chance) but do not use it in outputs (MIS ~ 0). The information is there but the model has learned to ignore it at decision time.
+
+### Synthesis
+
+The five tests paint a consistent picture:
+
+| Signal | Finding |
 |---|---|
-| NAIP dominance (41.6% of rgb) | NAIP_RGB_QUOTA=2,000 (25% cap); split remaining 6K among 6 non-NAIP folders |
-| GeoChat duplicates | Drop part1 (NWPU); use part2 (LRBEN) with 1,714-record override |
-| UCM 3-way overlap risk | Verified 0% image duplication via sha256; kept all 3 for diverse instructions |
-| Sequential sampling bias | Shuffle with seed=42 before quota truncation |
-| PyArrow int32 offset overflow | Use per-row slice() instead of take() for large binary columns |
-| EuroSAT mixed schemas | Fallback: concat only jpg-schema shards; skip tif_ms |
-| HF datasets PIL crash | Pure PyArrow IPC (pa.memory_map + ipc.open_stream) |
-| 57K row deserialization | Lazy limit param in _table_to_shuffled_rows (~100× memory savings) |
+| **Causal use** (MIS) | Near zero — images don't change outputs |
+| **Sensitivity** (counterfactual) | High flip rates but unproductive — outputs change but don't improve |
+| **Attention** | 80-96% on text; fine-tuning makes it worse |
+| **Comparative** (breakdown) | 40-58% of examples are worse with multimodal input |
+| **Encoding** (probing) | Images are encoded but ignored at decision time |
+
+**Conclusion:** For paired optical+SAR remote sensing data with the current training setup, images are functionally decorative. Both models learn to rely on textual metadata and question patterns rather than visual content. Fine-tuning with LoRA on the language model while freezing the vision encoder does not fix this — it reinforces text dominance. Future work should explore unfreezing vision encoder layers, contrastive pretraining objectives, or architectures that force visual grounding.
 
 ---
 
-## File Structure
+## Repository Structure
 
 ```
 multimodal-fusion-remote-sensing/
-├── README.md                          # This file
-├── requirements.txt                   # Python dependencies
-├── .gitignore                         # Git ignore patterns
-├── LICENSE                            # MIT License
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── LICENSE
+├── qwen_converter.py                    # Format converter for evaluation
 │
-├── scripts/
-│   └── build_dataset_new.py           # Main pipeline (7 stages)
+├── scripts/                             # Dataset pipeline
+│   └── build_dataset_new.py             # 7-stage dataset builder
 │
-├── docs/
-│   ├── DATASET.md                     # Detailed dataset documentation
-│   └── ARCHITECTURE.md                # (Planned) Technical architecture guide
+├── scripts_qwen/                        # Qwen2.5-VL training & evaluation
+│   ├── finetune_v{1,2,3,4}.py           # LoRA fine-tuning (4 versions)
+│   ├── finetune_v4.sbatch               # SLURM job for v4
+│   ├── qwen_inference.py                # Zero-shot inference
+│   ├── qwen_inference_lora.py           # LoRA inference
+│   ├── qwen_evaluate.py                 # Metric computation
+│   ├── run_eval_pipeline.py             # Zero-shot eval orchestrator
+│   ├── run_eval_pipeline_lora.py        # LoRA eval orchestrator
+│   ├── build_paired_v4.py               # Paired dataset builder
+│   └── gpu_check.py                     # GPU diagnostics
+│
+├── scripts_internvl/                    # InternVL3.5-8B training & evaluation
+│   ├── finetune_v{1,2,3,4}.py           # LoRA fine-tuning (4 versions)
+│   ├── finetune_v4.sbatch               # SLURM job for v4
+│   ├── internvl_common.py               # Shared utilities (tiling, prompts)
+│   ├── internvl_inference.py            # Zero-shot inference
+│   ├── internvl_inference_lora.py       # LoRA inference
+│   ├── internvl_evaluate.py             # Metric computation
+│   ├── run_eval_pipeline.py             # Zero-shot eval orchestrator
+│   ├── run_eval_pipeline_lora.py        # LoRA eval orchestrator
+│   ├── build_paired_v4.py               # Paired dataset builder
+│   └── gpu_check.py                     # GPU diagnostics
+│
+├── scripts_ablation_qwen/               # Phase 4 ablation (Qwen)
+│   ├── phase4_ablation.sbatch           # SLURM job
+│   ├── run_phase4_pipeline.py           # 6-step orchestrator
+│   ├── prepare_ablation.py              # Build ablated input variants
+│   ├── run_ablation_inference.py        # Run inference on all variants
+│   ├── test1_ablation_mis.py            # Modality importance scores
+│   ├── test2_counterfactual.py          # Counterfactual generation
+│   ├── test2_analyze.py                 # Counterfactual analysis
+│   ├── test3_attention.py               # Attention distribution
+│   ├── test4_structured_breakdown.py    # Multimodal vs unimodal
+│   └── test5_probing.py                 # Hidden state probing
+│
+├── scripts_ablation_internvl/           # Phase 4 ablation (InternVL)
+│   └── (same structure as Qwen ablation)
 │
 ├── outputs/
-│   ├── track_a_mini/
-│   │   ├── train.jsonl                # Training data (13,996 ex)
-│   │   ├── val.jsonl                  # Validation data (2,999 ex)
-│   │   ├── test.jsonl                 # Test data (3,000 ex)
-│   │   ├── images/                    # 19,995 PNG images
-│   │   ├── paired_keys.json           # S1/S2 tile pairs
-│   │   └── spot_check.html            # Visual validation (24 samples)
-│   └── (future versions: track_a_v2, track_b_thermal, etc.)
+│   ├── track_a_mini/                    # Dataset (train/val/test JSONL + images)
+│   ├── qwen_eval_v{1,2,3,4}/           # Qwen evaluation results
+│   ├── internvl_eval_v{1,2,3}/          # InternVL evaluation results
+│   ├── ablation_qwen/                   # Qwen ablation results (Phase 4)
+│   └── ablation_internvl/               # InternVL ablation results (Phase 4)
 │
-└── .git/                              # Git repository
+└── docs/
+    └── DATASET.md                       # Detailed dataset documentation
 ```
+
+Adapter weights (`outputs/lora_v*/`, `outputs/internvl_lora_v*/`) are excluded from git due to size (~2.5 GB each). Large prediction JSONL files are also excluded — only summary metrics and test result JSON files are tracked.
 
 ---
 
-## Usage Examples
+## Usage
 
-### Load & Iterate Dataset
+### Prerequisites
 
-```python
-import json
-from pathlib import Path
-from PIL import Image
+- Python 3.9+, PyTorch 2.6+, CUDA 12.4+
+- Single A100 GPU (40+ GB VRAM)
+- SLURM cluster with container support (for sbatch jobs)
 
-dataset_root = Path("outputs/track_a_mini")
+### Build Dataset
 
-# Load training examples
-with open(dataset_root / "train.jsonl") as f:
-    for line in f:
-        record = json.loads(line)
-        
-        # Load image
-        img_path = dataset_root / record["image_paths"]["optical"]
-        img = Image.open(img_path)
-        
-        # Extract instruction
-        question = record["question"]
-        answer = record["answer"]
-        modality = record["source_modality_tag"]
-        
-        print(f"[{modality}] Q: {question[:60]}...\nA: {answer[:60]}...\n")
+```bash
+cd scripts/
+python3 build_dataset_new.py explore
+python3 build_dataset_new.py plan
+python3 build_dataset_new.py download
+python3 build_dataset_new.py pair_index
+python3 build_dataset_new.py build --target 20000
+python3 build_dataset_new.py validate
 ```
 
-### Fine-Tune with InternVL / LLaVA
+### Fine-Tune
 
-```python
-# Pseudocode: load dataset, format for trainer
-from transformers import AutoModelForCausalLM, TrainingArguments, Trainer
+```bash
+# Qwen v1 (image-only LoRA)
+python3 scripts_qwen/finetune_v1.py --data_dir track_a_mini --output_dir outputs/lora_v1
 
-model = AutoModelForCausalLM.from_pretrained("OpenGVLab/InternVL-Chat-V1-5")
-train_dataset = load_multimodal_dataset("outputs/track_a_mini/train.jsonl")
-
-training_args = TrainingArguments(
-    output_dir="./results",
-    per_device_train_batch_size=4,
-    num_train_epochs=3,
-    learning_rate=2e-5,
-)
-
-trainer = Trainer(
-    model=model,
-    args=training_args,
-    train_dataset=train_dataset,
-)
-
-trainer.train()
+# InternVL v1
+python3 scripts_internvl/finetune_v1.py --data_dir track_a_mini --output_dir outputs/internvl_lora_v1
 ```
 
-### Zero-Shot Evaluation
+### Evaluate
 
-```python
-# Evaluate on test set by modality
-from collections import defaultdict
+```bash
+# Qwen zero-shot
+python3 scripts_qwen/run_eval_pipeline.py
 
-test_by_modality = defaultdict(list)
-with open("outputs/track_a_mini/test.jsonl") as f:
-    for line in f:
-        record = json.loads(line)
-        modality = record["source_modality_tag"]
-        test_by_modality[modality].append(record)
-
-# Per-modality metrics
-for modality, examples in test_by_modality.items():
-    print(f"\n{modality}: {len(examples)} test examples")
-    # Your evaluation logic here
+# Qwen with LoRA adapter
+python3 scripts_qwen/run_eval_pipeline_lora.py --adapter outputs/lora_v1/final_adapter
 ```
 
----
+### Run Ablation Study
 
-## Roadmap
+```bash
+# Submit SLURM job (runs all 5 tests across 4 checkpoints)
+sbatch scripts_ablation_qwen/phase4_ablation.sbatch
+```
 
-- [ ] **v2.0:** Expand to 50K examples (add thermal, temporal_pair buckets)
-- [ ] **v2.0:** Add GeoChat all-parts (cross-validate all 4 parts)
-- [ ] **v2.1:** Multi-turn dialog expansion (NAIP: remove 2-turn cap)
-- [ ] **v2.1:** In-domain evaluation: classification accuracy per dataset
-- [ ] **v3.0:** Cross-modal contrastive pairs (S1/S2 without instruction)
-- [ ] **Documentation:** Architecture guide, fine-tuning recipes, evaluation benchmarks
-- [ ] **Tools:** JSONL validation, image integrity check, metadata analyzer
+Or run the pipeline directly:
 
----
-
-## Contributing
-
-This is an active research project. To contribute:
-
-1. Fork the repository
-2. Create a branch (`git checkout -b feature/new-modality`)
-3. Add dataset improvements, fixes, or new stages
-4. Update `DATASET.md` with any changes
-5. Submit a pull request
-
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE) file.
+```bash
+python3 scripts_ablation_qwen/run_phase4_pipeline.py
+```
 
 ---
 
 ## Citation
 
-If you use EarthDial-Mini in your research, please cite:
+If you use this work in your research:
 
 ```bibtex
-@dataset{earthdial_mini_2026,
-  title={EarthDial-Mini: Curated 20K Multimodal Remote Sensing Instruction Dataset},
-  author={[Your Name]},
+@misc{multimodal_fusion_rs_2026,
+  title={Multimodal Fusion for Remote Sensing: Do Vision-Language Models Actually Use Images?},
   year={2026},
-  url={https://github.com/YOUR_USERNAME/multimodal-fusion-remote-sensing},
-  note={Built from akshaydudhane/EarthDial-Dataset}
+  url={https://github.com/abdul-basit-ai/multimodal-fusion-remote-sensing}
 }
 ```
 
-Also cite the original EarthDial:
+Original dataset:
 
 ```bibtex
 @dataset{akshaydudhane_earthdial,
@@ -346,14 +344,8 @@ Also cite the original EarthDial:
 
 ---
 
-## Support
+## License
 
-For issues or questions:
-- Open a GitHub issue
-- Check [DATASET.md](docs/DATASET.md) for detailed pipeline documentation
-- Review [spot_check.html](outputs/track_a_mini/spot_check.html) for data quality samples
+MIT License — see [LICENSE](LICENSE).
 
----
-
-**Last updated:** 2026-08-04  
-**Maintainer:** Basit
+**Last updated:** 2026-08-13

@@ -1,0 +1,74 @@
+[
+  {
+    "modality": "rgb_sar_paired",
+    "task_type": "captioning",
+    "swap_type": "image",
+    "checkpoint": "v3",
+    "n": 2,
+    "n_flipped": 1,
+    "flip_rate": 0.5
+  },
+  {
+    "modality": "rgb_sar_paired",
+    "task_type": "captioning",
+    "swap_type": "metadata",
+    "checkpoint": "v3",
+    "n": 2,
+    "n_flipped": 1,
+    "flip_rate": 0.5
+  },
+  {
+    "modality": "rgb_sar_paired",
+    "task_type": "localization",
+    "swap_type": "image",
+    "checkpoint": "v3",
+    "n": 113,
+    "n_flipped": 77,
+    "flip_rate": 0.6814
+  },
+  {
+    "modality": "rgb_sar_paired",
+    "task_type": "localization",
+    "swap_type": "metadata",
+    "checkpoint": "v3",
+    "n": 113,
+    "n_flipped": 99,
+    "flip_rate": 0.8761
+  },
+  {
+    "modality": "rgb_sar_paired",
+    "task_type": "vqa",
+    "swap_type": "image",
+    "checkpoint": "v3",
+    "n": 66,
+    "n_flipped": 39,
+    "flip_rate": 0.5909
+  },
+  {
+    "modality": "rgb_sar_paired",
+    "task_type": "vqa",
+    "swap_type": "metadata",
+    "checkpoint": "v3",
+    "n": 66,
+    "n_flipped": 54,
+    "flip_rate": 0.8182
+  },
+  {
+    "modality": "sar",
+    "task_type": "localization",
+    "swap_type": "image",
+    "checkpoint": "v3",
+    "n": 812,
+    "n_flipped": 810,
+    "flip_rate": 0.9975
+  },
+  {
+    "modality": "sar",
+    "task_type": "localization",
+    "swap_type": "metadata",
+    "checkpoint": "v3",
+    "n": 812,
+    "n_flipped": 810,
+    "flip_rate": 0.9975
+  }
+]

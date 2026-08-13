@@ -1,0 +1,3117 @@
+[
+  {
+    "example_id": "ablation_paired_000689",
+    "checkpoint": "zero_shot",
+    "score_full": 0.13043478260869565,
+    "score_ablated": 0.14814814814814814,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000689",
+    "checkpoint": "zero_shot",
+    "score_full": 0.13043478260869565,
+    "score_ablated": 0.16666666666666666,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000017",
+    "checkpoint": "zero_shot",
+    "score_full": 0.24285714285714285,
+    "score_ablated": 0.2962962962962963,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000890",
+    "checkpoint": "zero_shot",
+    "score_full": 0.18691588785046728,
+    "score_ablated": 0.2528735632183908,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000890",
+    "checkpoint": "zero_shot",
+    "score_full": 0.18691588785046728,
+    "score_ablated": 0.25225225225225223,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000584",
+    "checkpoint": "zero_shot",
+    "score_full": 0.29906542056074764,
+    "score_ablated": 0.3269230769230769,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000228",
+    "checkpoint": "zero_shot",
+    "score_full": 0.18348623853211007,
+    "score_ablated": 0.28169014084507044,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000228",
+    "checkpoint": "zero_shot",
+    "score_full": 0.18348623853211007,
+    "score_ablated": 0.22727272727272727,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000118",
+    "checkpoint": "zero_shot",
+    "score_full": 0.16666666666666666,
+    "score_ablated": 0.18556701030927836,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000118",
+    "checkpoint": "zero_shot",
+    "score_full": 0.16666666666666666,
+    "score_ablated": 0.20289855072463767,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000253",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22499999999999998,
+    "score_ablated": 0.24793388429752067,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000063",
+    "checkpoint": "zero_shot",
+    "score_full": 0.16842105263157894,
+    "score_ablated": 0.19354838709677422,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000063",
+    "checkpoint": "zero_shot",
+    "score_full": 0.16842105263157894,
+    "score_ablated": 0.1951219512195122,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000162",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1730769230769231,
+    "score_ablated": 0.25,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000162",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1730769230769231,
+    "score_ablated": 0.25,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000798",
+    "checkpoint": "zero_shot",
+    "score_full": 0.20869565217391303,
+    "score_ablated": 0.25,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000659",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1523809523809524,
+    "score_ablated": 0.16901408450704228,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000482",
+    "checkpoint": "zero_shot",
+    "score_full": 0.14141414141414144,
+    "score_ablated": 0.16438356164383564,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000482",
+    "checkpoint": "zero_shot",
+    "score_full": 0.14141414141414144,
+    "score_ablated": 0.2,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000893",
+    "checkpoint": "zero_shot",
+    "score_full": 0.4210526315789474,
+    "score_ablated": 0.4504504504504504,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000128",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1875,
+    "score_ablated": 0.24581005586592178,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000695",
+    "checkpoint": "zero_shot",
+    "score_full": 0.17094017094017094,
+    "score_ablated": 0.24242424242424243,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000695",
+    "checkpoint": "zero_shot",
+    "score_full": 0.17094017094017094,
+    "score_ablated": 0.2117647058823529,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000437",
+    "checkpoint": "zero_shot",
+    "score_full": 0.24161073825503354,
+    "score_ablated": 0.267515923566879,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000437",
+    "checkpoint": "zero_shot",
+    "score_full": 0.24161073825503354,
+    "score_ablated": 0.3259259259259259,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000238",
+    "checkpoint": "zero_shot",
+    "score_full": 0.35443037974683544,
+    "score_ablated": 0.4496124031007752,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000617",
+    "checkpoint": "zero_shot",
+    "score_full": 0.40875912408759124,
+    "score_ablated": 0.4460431654676259,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000894",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2696629213483146,
+    "score_ablated": 0.35353535353535354,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000576",
+    "checkpoint": "zero_shot",
+    "score_full": 0.20512820512820512,
+    "score_ablated": 0.35294117647058826,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000292",
+    "checkpoint": "zero_shot",
+    "score_full": 0.3252032520325203,
+    "score_ablated": 0.3846153846153846,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000034",
+    "checkpoint": "zero_shot",
+    "score_full": 0.3050847457627119,
+    "score_ablated": 0.3624161073825503,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000034",
+    "checkpoint": "zero_shot",
+    "score_full": 0.3050847457627119,
+    "score_ablated": 0.37500000000000006,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000483",
+    "checkpoint": "zero_shot",
+    "score_full": 0.3053435114503817,
+    "score_ablated": 0.37383177570093457,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000397",
+    "checkpoint": "zero_shot",
+    "score_full": 0.31496062992125984,
+    "score_ablated": 0.36065573770491804,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000450",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2777777777777778,
+    "score_ablated": 0.3539823008849558,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000854",
+    "checkpoint": "zero_shot",
+    "score_full": 0.4918032786885246,
+    "score_ablated": 0.5765765765765766,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000734",
+    "checkpoint": "zero_shot",
+    "score_full": 0.40298507462686567,
+    "score_ablated": 0.4220183486238532,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000628",
+    "checkpoint": "zero_shot",
+    "score_full": 0.31775700934579443,
+    "score_ablated": 0.3669724770642202,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000681",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22608695652173907,
+    "score_ablated": 0.23853211009174316,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000664",
+    "checkpoint": "zero_shot",
+    "score_full": 0.12068965517241378,
+    "score_ablated": 0.2222222222222222,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000664",
+    "checkpoint": "zero_shot",
+    "score_full": 0.12068965517241378,
+    "score_ablated": 0.15053763440860216,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000379",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1870503597122302,
+    "score_ablated": 0.26666666666666666,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000024",
+    "checkpoint": "zero_shot",
+    "score_full": 0.20930232558139533,
+    "score_ablated": 0.29268292682926833,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000722",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2654867256637168,
+    "score_ablated": 0.28571428571428575,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000722",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2654867256637168,
+    "score_ablated": 0.29411764705882354,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000086",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2696629213483146,
+    "score_ablated": 0.323943661971831,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000897",
+    "checkpoint": "zero_shot",
+    "score_full": 0.19108280254777069,
+    "score_ablated": 0.21666666666666667,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000864",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2,
+    "score_ablated": 0.2222222222222222,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000435",
+    "checkpoint": "zero_shot",
+    "score_full": 0.24113475177304963,
+    "score_ablated": 0.25757575757575757,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000595",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2535211267605634,
+    "score_ablated": 0.3673469387755102,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000269",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22929936305732485,
+    "score_ablated": 0.2990654205607477,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000269",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22929936305732485,
+    "score_ablated": 0.31746031746031744,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000549",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2769230769230769,
+    "score_ablated": 0.29333333333333333,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000549",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2769230769230769,
+    "score_ablated": 0.3829787234042553,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000122",
+    "checkpoint": "zero_shot",
+    "score_full": 0.3243243243243243,
+    "score_ablated": 0.4222222222222222,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000783",
+    "checkpoint": "zero_shot",
+    "score_full": 0.15384615384615385,
+    "score_ablated": 0.24,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000852",
+    "checkpoint": "zero_shot",
+    "score_full": 0.08860759493670886,
+    "score_ablated": 0.17460317460317462,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000852",
+    "checkpoint": "zero_shot",
+    "score_full": 0.08860759493670886,
+    "score_ablated": 0.25396825396825395,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000266",
+    "checkpoint": "zero_shot",
+    "score_full": 0.34883720930232565,
+    "score_ablated": 0.4523809523809524,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000879",
+    "checkpoint": "zero_shot",
+    "score_full": 0.18404907975460125,
+    "score_ablated": 0.25742574257425743,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000268",
+    "checkpoint": "zero_shot",
+    "score_full": 0.35398230088495575,
+    "score_ablated": 0.3652173913043478,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000589",
+    "checkpoint": "zero_shot",
+    "score_full": 0.43749999999999994,
+    "score_ablated": 0.47058823529411764,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000731",
+    "checkpoint": "zero_shot",
+    "score_full": 0.205607476635514,
+    "score_ablated": 0.24999999999999994,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000731",
+    "checkpoint": "zero_shot",
+    "score_full": 0.205607476635514,
+    "score_ablated": 0.2272727272727273,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000310",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2595419847328244,
+    "score_ablated": 0.27067669172932335,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000249",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2847682119205298,
+    "score_ablated": 0.410958904109589,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000770",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1929824561403509,
+    "score_ablated": 0.22471910112359547,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000220",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2608695652173913,
+    "score_ablated": 0.27868852459016397,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000220",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2608695652173913,
+    "score_ablated": 0.33175355450236965,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000232",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1290322580645161,
+    "score_ablated": 0.2352941176470588,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000865",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2988505747126437,
+    "score_ablated": 0.4,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000865",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2988505747126437,
+    "score_ablated": 0.35616438356164387,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000137",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2807017543859649,
+    "score_ablated": 0.3157894736842105,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000392",
+    "checkpoint": "zero_shot",
+    "score_full": 0.29197080291970806,
+    "score_ablated": 0.30487804878048785,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000335",
+    "checkpoint": "zero_shot",
+    "score_full": 0.32727272727272727,
+    "score_ablated": 0.3697478991596638,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000572",
+    "checkpoint": "zero_shot",
+    "score_full": 0.0,
+    "score_ablated": 0.1801801801801802,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000470",
+    "checkpoint": "zero_shot",
+    "score_full": 0.27210884353741494,
+    "score_ablated": 0.3116883116883116,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000355",
+    "checkpoint": "zero_shot",
+    "score_full": 0.3148148148148148,
+    "score_ablated": 0.4186046511627908,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000413",
+    "checkpoint": "zero_shot",
+    "score_full": 0.21192052980132453,
+    "score_ablated": 0.2261904761904762,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000245",
+    "checkpoint": "zero_shot",
+    "score_full": 0.25,
+    "score_ablated": 0.2954545454545454,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000245",
+    "checkpoint": "zero_shot",
+    "score_full": 0.25,
+    "score_ablated": 0.2777777777777778,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000241",
+    "checkpoint": "zero_shot",
+    "score_full": 0.19801980198019803,
+    "score_ablated": 0.25531914893617025,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000885",
+    "checkpoint": "zero_shot",
+    "score_full": 0.125,
+    "score_ablated": 0.16494845360824742,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000885",
+    "checkpoint": "zero_shot",
+    "score_full": 0.125,
+    "score_ablated": 0.22916666666666666,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000000",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22972972972972974,
+    "score_ablated": 0.28571428571428575,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000858",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1616161616161616,
+    "score_ablated": 0.28571428571428575,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000126",
+    "checkpoint": "zero_shot",
+    "score_full": 0.08403361344537816,
+    "score_ablated": 0.11111111111111112,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000126",
+    "checkpoint": "zero_shot",
+    "score_full": 0.08403361344537816,
+    "score_ablated": 0.2653061224489796,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000444",
+    "checkpoint": "zero_shot",
+    "score_full": 0.16560509554140126,
+    "score_ablated": 0.20512820512820512,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000444",
+    "checkpoint": "zero_shot",
+    "score_full": 0.16560509554140126,
+    "score_ablated": 0.28571428571428575,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000779",
+    "checkpoint": "zero_shot",
+    "score_full": 0.18543046357615894,
+    "score_ablated": 0.2641509433962264,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000348",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1302681992337165,
+    "score_ablated": 0.14423076923076922,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000348",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1302681992337165,
+    "score_ablated": 0.1711229946524064,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000390",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2596153846153846,
+    "score_ablated": 0.28571428571428575,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000227",
+    "checkpoint": "zero_shot",
+    "score_full": 0.28915662650602414,
+    "score_ablated": 0.3619047619047619,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000011",
+    "checkpoint": "zero_shot",
+    "score_full": 0.37241379310344824,
+    "score_ablated": 0.4666666666666667,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000843",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2037037037037037,
+    "score_ablated": 0.24999999999999997,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000843",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2037037037037037,
+    "score_ablated": 0.3333333333333333,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000516",
+    "checkpoint": "zero_shot",
+    "score_full": 0.5344827586206896,
+    "score_ablated": 0.5684210526315789,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000721",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2377622377622378,
+    "score_ablated": 0.2916666666666667,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000130",
+    "checkpoint": "zero_shot",
+    "score_full": 0.21052631578947367,
+    "score_ablated": 0.23602484472049692,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000005",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22485207100591717,
+    "score_ablated": 0.2972972972972973,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000804",
+    "checkpoint": "zero_shot",
+    "score_full": 0.29069767441860467,
+    "score_ablated": 0.3361344537815126,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000353",
+    "checkpoint": "zero_shot",
+    "score_full": 0.25142857142857145,
+    "score_ablated": 0.2809917355371901,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000705",
+    "checkpoint": "zero_shot",
+    "score_full": 0.17777777777777778,
+    "score_ablated": 0.2666666666666667,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000705",
+    "checkpoint": "zero_shot",
+    "score_full": 0.17777777777777778,
+    "score_ablated": 0.2363636363636364,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000448",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22535211267605634,
+    "score_ablated": 0.2978723404255319,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000283",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2733812949640288,
+    "score_ablated": 0.35714285714285715,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000053",
+    "checkpoint": "zero_shot",
+    "score_full": 0.24285714285714285,
+    "score_ablated": 0.31666666666666665,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000899",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1818181818181818,
+    "score_ablated": 0.20689655172413793,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000109",
+    "checkpoint": "zero_shot",
+    "score_full": 0.251497005988024,
+    "score_ablated": 0.3130434782608696,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000814",
+    "checkpoint": "zero_shot",
+    "score_full": 0.28125,
+    "score_ablated": 0.3174603174603175,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000780",
+    "checkpoint": "zero_shot",
+    "score_full": 0.42857142857142855,
+    "score_ablated": 0.43902439024390244,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000898",
+    "checkpoint": "zero_shot",
+    "score_full": 0.3157894736842105,
+    "score_ablated": 0.416,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000790",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1875,
+    "score_ablated": 0.2474226804123711,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000790",
+    "checkpoint": "zero_shot",
+    "score_full": 0.1875,
+    "score_ablated": 0.23140495867768593,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000753",
+    "checkpoint": "zero_shot",
+    "score_full": 0.33043478260869563,
+    "score_ablated": 0.4222222222222222,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000896",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2758620689655173,
+    "score_ablated": 0.3333333333333333,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000451",
+    "checkpoint": "zero_shot",
+    "score_full": 0.15041782729805014,
+    "score_ablated": 0.2643171806167401,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000337",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22972972972972971,
+    "score_ablated": 0.2580645161290323,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000225",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2333333333333333,
+    "score_ablated": 0.3130434782608696,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000117",
+    "checkpoint": "zero_shot",
+    "score_full": 0.2758620689655173,
+    "score_ablated": 0.4137931034482759,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000484",
+    "checkpoint": "zero_shot",
+    "score_full": 0.3132530120481928,
+    "score_ablated": 0.366412213740458,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000484",
+    "checkpoint": "zero_shot",
+    "score_full": 0.3132530120481928,
+    "score_ablated": 0.37241379310344824,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000462",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22471910112359547,
+    "score_ablated": 0.24000000000000002,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000462",
+    "checkpoint": "zero_shot",
+    "score_full": 0.22471910112359547,
+    "score_ablated": 0.2807017543859649,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000489",
+    "checkpoint": "v1",
+    "score_full": 0.36363636363636365,
+    "score_ablated": 0.39999999999999997,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000689",
+    "checkpoint": "v1",
+    "score_full": 0.4074074074074074,
+    "score_ablated": 0.5882352941176471,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000689",
+    "checkpoint": "v1",
+    "score_full": 0.4074074074074074,
+    "score_ablated": 0.489795918367347,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000830",
+    "checkpoint": "v1",
+    "score_full": 0.4931506849315069,
+    "score_ablated": 0.59375,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000017",
+    "checkpoint": "v1",
+    "score_full": 0.5647058823529413,
+    "score_ablated": 0.5945945945945946,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000890",
+    "checkpoint": "v1",
+    "score_full": 0.29508196721311475,
+    "score_ablated": 0.3050847457627119,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000228",
+    "checkpoint": "v1",
+    "score_full": 0.41379310344827586,
+    "score_ablated": 0.6538461538461537,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000253",
+    "checkpoint": "v1",
+    "score_full": 0.4727272727272728,
+    "score_ablated": 0.6037735849056605,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000253",
+    "checkpoint": "v1",
+    "score_full": 0.4727272727272728,
+    "score_ablated": 0.509090909090909,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000162",
+    "checkpoint": "v1",
+    "score_full": 0.34782608695652173,
+    "score_ablated": 0.36363636363636365,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000798",
+    "checkpoint": "v1",
+    "score_full": 0.6363636363636364,
+    "score_ablated": 0.6511627906976745,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000798",
+    "checkpoint": "v1",
+    "score_full": 0.6363636363636364,
+    "score_ablated": 0.6666666666666666,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000659",
+    "checkpoint": "v1",
+    "score_full": 0.5116279069767441,
+    "score_ablated": 0.5405405405405405,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000482",
+    "checkpoint": "v1",
+    "score_full": 0.4313725490196078,
+    "score_ablated": 0.4615384615384615,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000695",
+    "checkpoint": "v1",
+    "score_full": 0.40740740740740733,
+    "score_ablated": 0.49122807017543857,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000370",
+    "checkpoint": "v1",
+    "score_full": 0.5454545454545455,
+    "score_ablated": 0.7936507936507936,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000242",
+    "checkpoint": "v1",
+    "score_full": 0.4776119402985075,
+    "score_ablated": 0.5625,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000782",
+    "checkpoint": "v1",
+    "score_full": 0.37837837837837834,
+    "score_ablated": 0.4117647058823529,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000782",
+    "checkpoint": "v1",
+    "score_full": 0.37837837837837834,
+    "score_ablated": 0.4657534246575343,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000576",
+    "checkpoint": "v1",
+    "score_full": 0.19753086419753088,
+    "score_ablated": 0.5373134328358208,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000292",
+    "checkpoint": "v1",
+    "score_full": 0.5066666666666667,
+    "score_ablated": 0.547945205479452,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000030",
+    "checkpoint": "v1",
+    "score_full": 0.6493506493506493,
+    "score_ablated": 0.7540983606557378,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000397",
+    "checkpoint": "v1",
+    "score_full": 0.37606837606837606,
+    "score_ablated": 0.40310077519379844,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000397",
+    "checkpoint": "v1",
+    "score_full": 0.37606837606837606,
+    "score_ablated": 0.40650406504065034,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000068",
+    "checkpoint": "v1",
+    "score_full": 0.3880597014925374,
+    "score_ablated": 0.5526315789473685,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000068",
+    "checkpoint": "v1",
+    "score_full": 0.3880597014925374,
+    "score_ablated": 0.43902439024390244,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000854",
+    "checkpoint": "v1",
+    "score_full": 0.5070422535211268,
+    "score_ablated": 0.5476190476190476,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000485",
+    "checkpoint": "v1",
+    "score_full": 0.3508771929824562,
+    "score_ablated": 0.4680851063829787,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000485",
+    "checkpoint": "v1",
+    "score_full": 0.3508771929824562,
+    "score_ablated": 0.4166666666666667,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000792",
+    "checkpoint": "v1",
+    "score_full": 0.5084745762711865,
+    "score_ablated": 0.6779661016949152,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000734",
+    "checkpoint": "v1",
+    "score_full": 0.5915492957746479,
+    "score_ablated": 0.6428571428571429,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000375",
+    "checkpoint": "v1",
+    "score_full": 0.36585365853658536,
+    "score_ablated": 0.41463414634146345,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000375",
+    "checkpoint": "v1",
+    "score_full": 0.36585365853658536,
+    "score_ablated": 0.3835616438356164,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000085",
+    "checkpoint": "v1",
+    "score_full": 0.48148148148148145,
+    "score_ablated": 0.5625,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000085",
+    "checkpoint": "v1",
+    "score_full": 0.48148148148148145,
+    "score_ablated": 0.5098039215686274,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000379",
+    "checkpoint": "v1",
+    "score_full": 0.5454545454545454,
+    "score_ablated": 0.6382978723404256,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000379",
+    "checkpoint": "v1",
+    "score_full": 0.5454545454545454,
+    "score_ablated": 0.5714285714285715,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000872",
+    "checkpoint": "v1",
+    "score_full": 0.4864864864864864,
+    "score_ablated": 0.6031746031746031,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000361",
+    "checkpoint": "v1",
+    "score_full": 0.4615384615384615,
+    "score_ablated": 0.5060240963855421,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000124",
+    "checkpoint": "v1",
+    "score_full": 0.3709677419354839,
+    "score_ablated": 0.42975206611570244,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000722",
+    "checkpoint": "v1",
+    "score_full": 0.32098765432098764,
+    "score_ablated": 0.6181818181818182,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000722",
+    "checkpoint": "v1",
+    "score_full": 0.32098765432098764,
+    "score_ablated": 0.367816091954023,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000889",
+    "checkpoint": "v1",
+    "score_full": 0.4727272727272727,
+    "score_ablated": 0.6206896551724138,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000086",
+    "checkpoint": "v1",
+    "score_full": 0.2933333333333333,
+    "score_ablated": 0.4175824175824176,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000864",
+    "checkpoint": "v1",
+    "score_full": 0.3548387096774194,
+    "score_ablated": 0.5294117647058824,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000864",
+    "checkpoint": "v1",
+    "score_full": 0.3548387096774194,
+    "score_ablated": 0.42553191489361697,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000435",
+    "checkpoint": "v1",
+    "score_full": 0.43749999999999994,
+    "score_ablated": 0.6,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000434",
+    "checkpoint": "v1",
+    "score_full": 0.5454545454545454,
+    "score_ablated": 0.6,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000134",
+    "checkpoint": "v1",
+    "score_full": 0.37837837837837834,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000266",
+    "checkpoint": "v1",
+    "score_full": 0.3396226415094339,
+    "score_ablated": 0.9047619047619048,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000879",
+    "checkpoint": "v1",
+    "score_full": 0.4444444444444445,
+    "score_ablated": 0.5454545454545454,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000589",
+    "checkpoint": "v1",
+    "score_full": 0.4123711340206186,
+    "score_ablated": 0.4358974358974359,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000160",
+    "checkpoint": "v1",
+    "score_full": 0.4933333333333334,
+    "score_ablated": 0.5255474452554745,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000220",
+    "checkpoint": "v1",
+    "score_full": 0.41830065359477125,
+    "score_ablated": 0.4685714285714286,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000220",
+    "checkpoint": "v1",
+    "score_full": 0.41830065359477125,
+    "score_ablated": 0.45962732919254656,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000349",
+    "checkpoint": "v1",
+    "score_full": 0.29508196721311475,
+    "score_ablated": 0.37499999999999994,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000349",
+    "checkpoint": "v1",
+    "score_full": 0.29508196721311475,
+    "score_ablated": 0.33962264150943394,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000392",
+    "checkpoint": "v1",
+    "score_full": 0.2857142857142857,
+    "score_ablated": 0.3132530120481928,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000392",
+    "checkpoint": "v1",
+    "score_full": 0.2857142857142857,
+    "score_ablated": 0.3076923076923077,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000572",
+    "checkpoint": "v1",
+    "score_full": 0.2933333333333334,
+    "score_ablated": 0.30769230769230765,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000241",
+    "checkpoint": "v1",
+    "score_full": 0.3846153846153846,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000241",
+    "checkpoint": "v1",
+    "score_full": 0.3846153846153846,
+    "score_ablated": 0.48,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000000",
+    "checkpoint": "v1",
+    "score_full": 0.4262295081967213,
+    "score_ablated": 0.6129032258064517,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000000",
+    "checkpoint": "v1",
+    "score_full": 0.4262295081967213,
+    "score_ablated": 0.45901639344262296,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000858",
+    "checkpoint": "v1",
+    "score_full": 0.2857142857142857,
+    "score_ablated": 0.4444444444444445,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000054",
+    "checkpoint": "v1",
+    "score_full": 0.36363636363636365,
+    "score_ablated": 0.43333333333333335,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000054",
+    "checkpoint": "v1",
+    "score_full": 0.36363636363636365,
+    "score_ablated": 0.4137931034482759,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000126",
+    "checkpoint": "v1",
+    "score_full": 0.4657534246575343,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000346",
+    "checkpoint": "v1",
+    "score_full": 0.34615384615384615,
+    "score_ablated": 0.3859649122807018,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000779",
+    "checkpoint": "v1",
+    "score_full": 0.4096385542168675,
+    "score_ablated": 0.425,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000612",
+    "checkpoint": "v1",
+    "score_full": 0.37974683544303794,
+    "score_ablated": 0.3950617283950617,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000390",
+    "checkpoint": "v1",
+    "score_full": 0.4210526315789474,
+    "score_ablated": 0.5081967213114755,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000592",
+    "checkpoint": "v1",
+    "score_full": 0.3404255319148936,
+    "score_ablated": 0.3609022556390978,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000592",
+    "checkpoint": "v1",
+    "score_full": 0.3404255319148936,
+    "score_ablated": 0.3971631205673759,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000227",
+    "checkpoint": "v1",
+    "score_full": 0.360655737704918,
+    "score_ablated": 0.4810126582278481,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000011",
+    "checkpoint": "v1",
+    "score_full": 0.5178571428571428,
+    "score_ablated": 0.5391304347826087,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000591",
+    "checkpoint": "v1",
+    "score_full": 0.375,
+    "score_ablated": 0.39024390243902435,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000240",
+    "checkpoint": "v1",
+    "score_full": 0.5357142857142857,
+    "score_ablated": 0.5660377358490567,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000516",
+    "checkpoint": "v1",
+    "score_full": 0.5714285714285715,
+    "score_ablated": 0.5897435897435898,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000721",
+    "checkpoint": "v1",
+    "score_full": 0.39436619718309857,
+    "score_ablated": 0.48387096774193544,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000130",
+    "checkpoint": "v1",
+    "score_full": 0.5074626865671642,
+    "score_ablated": 0.5245901639344263,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000172",
+    "checkpoint": "v1",
+    "score_full": 0.5714285714285715,
+    "score_ablated": 0.6031746031746031,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000607",
+    "checkpoint": "v1",
+    "score_full": 0.5151515151515151,
+    "score_ablated": 0.5294117647058824,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000005",
+    "checkpoint": "v1",
+    "score_full": 0.32,
+    "score_ablated": 0.37499999999999994,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000005",
+    "checkpoint": "v1",
+    "score_full": 0.32,
+    "score_ablated": 0.37499999999999994,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000144",
+    "checkpoint": "v1",
+    "score_full": 0.5614035087719298,
+    "score_ablated": 0.6769230769230768,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000805",
+    "checkpoint": "v1",
+    "score_full": 0.35294117647058826,
+    "score_ablated": 0.4137931034482759,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000448",
+    "checkpoint": "v1",
+    "score_full": 0.5054945054945055,
+    "score_ablated": 0.5609756097560975,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000406",
+    "checkpoint": "v1",
+    "score_full": 0.3655913978494624,
+    "score_ablated": 0.3880597014925374,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000406",
+    "checkpoint": "v1",
+    "score_full": 0.3655913978494624,
+    "score_ablated": 0.3870967741935484,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000752",
+    "checkpoint": "v1",
+    "score_full": 0.5490196078431372,
+    "score_ablated": 0.8235294117647058,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000752",
+    "checkpoint": "v1",
+    "score_full": 0.5490196078431372,
+    "score_ablated": 0.8235294117647058,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000816",
+    "checkpoint": "v1",
+    "score_full": 0.3174603174603175,
+    "score_ablated": 0.375,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000133",
+    "checkpoint": "v1",
+    "score_full": 0.3333333333333333,
+    "score_ablated": 0.41860465116279066,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000899",
+    "checkpoint": "v1",
+    "score_full": 0.32727272727272727,
+    "score_ablated": 0.6000000000000001,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000899",
+    "checkpoint": "v1",
+    "score_full": 0.32727272727272727,
+    "score_ablated": 0.3529411764705882,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000109",
+    "checkpoint": "v1",
+    "score_full": 0.4680851063829787,
+    "score_ablated": 0.49504950495049505,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000109",
+    "checkpoint": "v1",
+    "score_full": 0.4680851063829787,
+    "score_ablated": 0.5048543689320388,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000306",
+    "checkpoint": "v1",
+    "score_full": 0.45614035087719296,
+    "score_ablated": 0.4727272727272728,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000306",
+    "checkpoint": "v1",
+    "score_full": 0.45614035087719296,
+    "score_ablated": 0.47619047619047616,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000898",
+    "checkpoint": "v1",
+    "score_full": 0.5054945054945055,
+    "score_ablated": 0.5517241379310345,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000184",
+    "checkpoint": "v1",
+    "score_full": 0.4838709677419355,
+    "score_ablated": 0.53125,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000084",
+    "checkpoint": "v1",
+    "score_full": 0.4,
+    "score_ablated": 0.4411764705882353,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000084",
+    "checkpoint": "v1",
+    "score_full": 0.4,
+    "score_ablated": 0.4242424242424243,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000387",
+    "checkpoint": "v1",
+    "score_full": 0.46840148698884765,
+    "score_ablated": 0.5080645161290323,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000387",
+    "checkpoint": "v1",
+    "score_full": 0.46840148698884765,
+    "score_ablated": 0.47876447876447875,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000489",
+    "checkpoint": "v2",
+    "score_full": 0.36363636363636365,
+    "score_ablated": 0.5555555555555556,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000689",
+    "checkpoint": "v2",
+    "score_full": 0.45283018867924524,
+    "score_ablated": 0.8799999999999999,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000689",
+    "checkpoint": "v2",
+    "score_full": 0.45283018867924524,
+    "score_ablated": 0.4680851063829787,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000830",
+    "checkpoint": "v2",
+    "score_full": 0.4999999999999999,
+    "score_ablated": 0.59375,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000017",
+    "checkpoint": "v2",
+    "score_full": 0.43749999999999994,
+    "score_ablated": 0.5517241379310345,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000890",
+    "checkpoint": "v2",
+    "score_full": 0.29508196721311475,
+    "score_ablated": 0.34782608695652173,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000584",
+    "checkpoint": "v2",
+    "score_full": 0.5128205128205129,
+    "score_ablated": 0.5352112676056338,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000840",
+    "checkpoint": "v2",
+    "score_full": 0.48936170212765956,
+    "score_ablated": 0.5217391304347825,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000840",
+    "checkpoint": "v2",
+    "score_full": 0.48936170212765956,
+    "score_ablated": 0.5116279069767442,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000228",
+    "checkpoint": "v2",
+    "score_full": 0.41379310344827586,
+    "score_ablated": 0.6538461538461537,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000118",
+    "checkpoint": "v2",
+    "score_full": 0.6857142857142857,
+    "score_ablated": 0.7878787878787877,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000118",
+    "checkpoint": "v2",
+    "score_full": 0.6857142857142857,
+    "score_ablated": 0.8235294117647058,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000253",
+    "checkpoint": "v2",
+    "score_full": 0.45454545454545453,
+    "score_ablated": 0.6037735849056605,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000097",
+    "checkpoint": "v2",
+    "score_full": 0.2181818181818182,
+    "score_ablated": 0.25,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000097",
+    "checkpoint": "v2",
+    "score_full": 0.2181818181818182,
+    "score_ablated": 0.23529411764705882,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000798",
+    "checkpoint": "v2",
+    "score_full": 0.6666666666666666,
+    "score_ablated": 0.6829268292682926,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000659",
+    "checkpoint": "v2",
+    "score_full": 0.43999999999999995,
+    "score_ablated": 0.5128205128205129,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000482",
+    "checkpoint": "v2",
+    "score_full": 0.3116883116883117,
+    "score_ablated": 0.3287671232876712,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000482",
+    "checkpoint": "v2",
+    "score_full": 0.3116883116883117,
+    "score_ablated": 0.3529411764705882,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000128",
+    "checkpoint": "v2",
+    "score_full": 0.34782608695652173,
+    "score_ablated": 0.38596491228070173,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000695",
+    "checkpoint": "v2",
+    "score_full": 0.3214285714285714,
+    "score_ablated": 0.3396226415094339,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000370",
+    "checkpoint": "v2",
+    "score_full": 0.5316455696202531,
+    "score_ablated": 0.5526315789473684,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000782",
+    "checkpoint": "v2",
+    "score_full": 0.3636363636363636,
+    "score_ablated": 0.3835616438356165,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000782",
+    "checkpoint": "v2",
+    "score_full": 0.3636363636363636,
+    "score_ablated": 0.4054054054054054,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000617",
+    "checkpoint": "v2",
+    "score_full": 0.3181818181818182,
+    "score_ablated": 0.3448275862068966,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000894",
+    "checkpoint": "v2",
+    "score_full": 0.5166666666666667,
+    "score_ablated": 0.5391304347826087,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000576",
+    "checkpoint": "v2",
+    "score_full": 0.38202247191011235,
+    "score_ablated": 0.5194805194805195,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000292",
+    "checkpoint": "v2",
+    "score_full": 0.5185185185185186,
+    "score_ablated": 0.6461538461538462,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000430",
+    "checkpoint": "v2",
+    "score_full": 0.6341463414634145,
+    "score_ablated": 0.6582278481012658,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000030",
+    "checkpoint": "v2",
+    "score_full": 0.5499999999999999,
+    "score_ablated": 0.7540983606557378,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000397",
+    "checkpoint": "v2",
+    "score_full": 0.3931623931623932,
+    "score_ablated": 0.4227642276422764,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000068",
+    "checkpoint": "v2",
+    "score_full": 0.3880597014925374,
+    "score_ablated": 0.47311827956989244,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000854",
+    "checkpoint": "v2",
+    "score_full": 0.45,
+    "score_ablated": 0.49350649350649356,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000491",
+    "checkpoint": "v2",
+    "score_full": 0.6875,
+    "score_ablated": 0.7213114754098361,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000491",
+    "checkpoint": "v2",
+    "score_full": 0.6875,
+    "score_ablated": 0.7213114754098361,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000485",
+    "checkpoint": "v2",
+    "score_full": 0.30434782608695654,
+    "score_ablated": 0.39999999999999997,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000792",
+    "checkpoint": "v2",
+    "score_full": 0.5084745762711865,
+    "score_ablated": 0.6666666666666666,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000628",
+    "checkpoint": "v2",
+    "score_full": 0.5238095238095238,
+    "score_ablated": 0.588235294117647,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000375",
+    "checkpoint": "v2",
+    "score_full": 0.41463414634146345,
+    "score_ablated": 0.6585365853658536,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000880",
+    "checkpoint": "v2",
+    "score_full": 0.4615384615384615,
+    "score_ablated": 0.509090909090909,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000379",
+    "checkpoint": "v2",
+    "score_full": 0.5454545454545454,
+    "score_ablated": 0.5714285714285715,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000872",
+    "checkpoint": "v2",
+    "score_full": 0.5333333333333333,
+    "score_ablated": 0.6129032258064516,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000870",
+    "checkpoint": "v2",
+    "score_full": 0.44776119402985076,
+    "score_ablated": 0.553846153846154,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000870",
+    "checkpoint": "v2",
+    "score_full": 0.44776119402985076,
+    "score_ablated": 0.5423728813559322,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000400",
+    "checkpoint": "v2",
+    "score_full": 0.4727272727272727,
+    "score_ablated": 0.49056603773584906,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000361",
+    "checkpoint": "v2",
+    "score_full": 0.5,
+    "score_ablated": 0.5116279069767441,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000675",
+    "checkpoint": "v2",
+    "score_full": 0.38888888888888895,
+    "score_ablated": 0.5538461538461539,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000024",
+    "checkpoint": "v2",
+    "score_full": 0.7450980392156863,
+    "score_ablated": 0.7916666666666667,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000722",
+    "checkpoint": "v2",
+    "score_full": 0.6101694915254237,
+    "score_ablated": 0.6206896551724139,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000021",
+    "checkpoint": "v2",
+    "score_full": 0.5405405405405406,
+    "score_ablated": 0.59375,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000021",
+    "checkpoint": "v2",
+    "score_full": 0.5405405405405406,
+    "score_ablated": 0.56,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000897",
+    "checkpoint": "v2",
+    "score_full": 0.2597402597402597,
+    "score_ablated": 0.2857142857142857,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000897",
+    "checkpoint": "v2",
+    "score_full": 0.2597402597402597,
+    "score_ablated": 0.3103448275862069,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000774",
+    "checkpoint": "v2",
+    "score_full": 0.4123711340206186,
+    "score_ablated": 0.4782608695652174,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000134",
+    "checkpoint": "v2",
+    "score_full": 0.30769230769230765,
+    "score_ablated": 0.37837837837837834,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000783",
+    "checkpoint": "v2",
+    "score_full": 0.5454545454545454,
+    "score_ablated": 0.608695652173913,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000266",
+    "checkpoint": "v2",
+    "score_full": 0.3018867924528302,
+    "score_ablated": 0.32653061224489793,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000879",
+    "checkpoint": "v2",
+    "score_full": 0.430379746835443,
+    "score_ablated": 0.5128205128205129,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000257",
+    "checkpoint": "v2",
+    "score_full": 0.4307692307692308,
+    "score_ablated": 0.46376811594202894,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000310",
+    "checkpoint": "v2",
+    "score_full": 0.5333333333333333,
+    "score_ablated": 0.6140350877192982,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000619",
+    "checkpoint": "v2",
+    "score_full": 0.3764705882352941,
+    "score_ablated": 0.42222222222222217,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000770",
+    "checkpoint": "v2",
+    "score_full": 0.3666666666666667,
+    "score_ablated": 0.4197530864197531,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000680",
+    "checkpoint": "v2",
+    "score_full": 0.4827586206896552,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000349",
+    "checkpoint": "v2",
+    "score_full": 0.3404255319148936,
+    "score_ablated": 0.4878048780487805,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000335",
+    "checkpoint": "v2",
+    "score_full": 0.5894736842105263,
+    "score_ablated": 0.6238532110091742,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000470",
+    "checkpoint": "v2",
+    "score_full": 0.5434782608695652,
+    "score_ablated": 0.5681818181818181,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000868",
+    "checkpoint": "v2",
+    "score_full": 0.3076923076923077,
+    "score_ablated": 0.38461538461538464,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000868",
+    "checkpoint": "v2",
+    "score_full": 0.3076923076923077,
+    "score_ablated": 0.3464566929133858,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000413",
+    "checkpoint": "v2",
+    "score_full": 0.32075471698113206,
+    "score_ablated": 0.35398230088495575,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000413",
+    "checkpoint": "v2",
+    "score_full": 0.32075471698113206,
+    "score_ablated": 0.33333333333333326,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000297",
+    "checkpoint": "v2",
+    "score_full": 0.4528301886792452,
+    "score_ablated": 0.4912280701754386,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000610",
+    "checkpoint": "v2",
+    "score_full": 0.45454545454545453,
+    "score_ablated": 0.5161290322580646,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000610",
+    "checkpoint": "v2",
+    "score_full": 0.45454545454545453,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000885",
+    "checkpoint": "v2",
+    "score_full": 0.40740740740740744,
+    "score_ablated": 0.46808510638297873,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000885",
+    "checkpoint": "v2",
+    "score_full": 0.40740740740740744,
+    "score_ablated": 0.46153846153846156,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000365",
+    "checkpoint": "v2",
+    "score_full": 0.5454545454545454,
+    "score_ablated": 0.6122448979591837,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000000",
+    "checkpoint": "v2",
+    "score_full": 0.5142857142857143,
+    "score_ablated": 0.6129032258064517,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000858",
+    "checkpoint": "v2",
+    "score_full": 0.2857142857142857,
+    "score_ablated": 0.4444444444444445,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000013",
+    "checkpoint": "v2",
+    "score_full": 0.5185185185185186,
+    "score_ablated": 0.6181818181818183,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000013",
+    "checkpoint": "v2",
+    "score_full": 0.5185185185185186,
+    "score_ablated": 0.6428571428571429,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000444",
+    "checkpoint": "v2",
+    "score_full": 0.4666666666666667,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000779",
+    "checkpoint": "v2",
+    "score_full": 0.3191489361702128,
+    "score_ablated": 0.41666666666666663,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000612",
+    "checkpoint": "v2",
+    "score_full": 0.37974683544303794,
+    "score_ablated": 0.425,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000348",
+    "checkpoint": "v2",
+    "score_full": 0.41379310344827586,
+    "score_ablated": 0.5230769230769231,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000348",
+    "checkpoint": "v2",
+    "score_full": 0.41379310344827586,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000390",
+    "checkpoint": "v2",
+    "score_full": 0.3529411764705882,
+    "score_ablated": 0.3829787234042553,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000227",
+    "checkpoint": "v2",
+    "score_full": 0.360655737704918,
+    "score_ablated": 0.4067796610169492,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000721",
+    "checkpoint": "v2",
+    "score_full": 0.368421052631579,
+    "score_ablated": 0.39999999999999997,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000721",
+    "checkpoint": "v2",
+    "score_full": 0.368421052631579,
+    "score_ablated": 0.4615384615384615,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000172",
+    "checkpoint": "v2",
+    "score_full": 0.5483870967741935,
+    "score_ablated": 0.6153846153846154,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000607",
+    "checkpoint": "v2",
+    "score_full": 0.5151515151515151,
+    "score_ablated": 0.5294117647058824,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000411",
+    "checkpoint": "v2",
+    "score_full": 0.5507246376811593,
+    "score_ablated": 0.5747126436781609,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000005",
+    "checkpoint": "v2",
+    "score_full": 0.32653061224489793,
+    "score_ablated": 0.37499999999999994,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000144",
+    "checkpoint": "v2",
+    "score_full": 0.5614035087719298,
+    "score_ablated": 0.6875,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000448",
+    "checkpoint": "v2",
+    "score_full": 0.5434782608695653,
+    "score_ablated": 0.5647058823529412,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000448",
+    "checkpoint": "v2",
+    "score_full": 0.5434782608695653,
+    "score_ablated": 0.65,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000283",
+    "checkpoint": "v2",
+    "score_full": 0.49382716049382713,
+    "score_ablated": 0.5294117647058824,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000816",
+    "checkpoint": "v2",
+    "score_full": 0.2988505747126437,
+    "score_ablated": 0.37681159420289856,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000702",
+    "checkpoint": "v2",
+    "score_full": 0.33766233766233766,
+    "score_ablated": 0.35616438356164387,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000579",
+    "checkpoint": "v2",
+    "score_full": 0.45161290322580644,
+    "score_ablated": 0.5789473684210527,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000579",
+    "checkpoint": "v2",
+    "score_full": 0.45161290322580644,
+    "score_ablated": 0.6000000000000001,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000899",
+    "checkpoint": "v2",
+    "score_full": 0.32727272727272727,
+    "score_ablated": 0.6896551724137931,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000899",
+    "checkpoint": "v2",
+    "score_full": 0.32727272727272727,
+    "score_ablated": 0.3529411764705882,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000109",
+    "checkpoint": "v2",
+    "score_full": 0.4247787610619469,
+    "score_ablated": 0.5777777777777777,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000780",
+    "checkpoint": "v2",
+    "score_full": 0.5172413793103449,
+    "score_ablated": 0.5454545454545454,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000281",
+    "checkpoint": "v2",
+    "score_full": 0.4137931034482759,
+    "score_ablated": 0.43373493975903615,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000184",
+    "checkpoint": "v2",
+    "score_full": 0.5,
+    "score_ablated": 0.53125,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000896",
+    "checkpoint": "v2",
+    "score_full": 0.30769230769230765,
+    "score_ablated": 0.43243243243243246,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000337",
+    "checkpoint": "v2",
+    "score_full": 0.3116883116883117,
+    "score_ablated": 0.37209302325581395,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000117",
+    "checkpoint": "v2",
+    "score_full": 0.43589743589743596,
+    "score_ablated": 0.47761194029850745,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000484",
+    "checkpoint": "v2",
+    "score_full": 0.47311827956989244,
+    "score_ablated": 0.5294117647058824,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000484",
+    "checkpoint": "v2",
+    "score_full": 0.47311827956989244,
+    "score_ablated": 0.5057471264367817,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000387",
+    "checkpoint": "v2",
+    "score_full": 0.4744525547445255,
+    "score_ablated": 0.5163934426229507,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000489",
+    "checkpoint": "v3",
+    "score_full": 0.4912280701754386,
+    "score_ablated": 0.6538461538461537,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000689",
+    "checkpoint": "v3",
+    "score_full": 0.6060606060606061,
+    "score_ablated": 0.7272727272727273,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000830",
+    "checkpoint": "v3",
+    "score_full": 0.5757575757575758,
+    "score_ablated": 0.59375,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000017",
+    "checkpoint": "v3",
+    "score_full": 0.5121951219512195,
+    "score_ablated": 0.5230769230769231,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000890",
+    "checkpoint": "v3",
+    "score_full": 0.3829787234042554,
+    "score_ablated": 0.48000000000000004,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000890",
+    "checkpoint": "v3",
+    "score_full": 0.3829787234042554,
+    "score_ablated": 0.4333333333333333,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000840",
+    "checkpoint": "v3",
+    "score_full": 0.47727272727272724,
+    "score_ablated": 0.5416666666666666,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000840",
+    "checkpoint": "v3",
+    "score_full": 0.47727272727272724,
+    "score_ablated": 0.4931506849315069,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000097",
+    "checkpoint": "v3",
+    "score_full": 0.2181818181818182,
+    "score_ablated": 0.26666666666666666,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000063",
+    "checkpoint": "v3",
+    "score_full": 0.4666666666666667,
+    "score_ablated": 0.5217391304347826,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000798",
+    "checkpoint": "v3",
+    "score_full": 0.52,
+    "score_ablated": 0.6086956521739131,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000482",
+    "checkpoint": "v3",
+    "score_full": 0.3380281690140845,
+    "score_ablated": 0.4,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000128",
+    "checkpoint": "v3",
+    "score_full": 0.22448979591836732,
+    "score_ablated": 0.273972602739726,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000128",
+    "checkpoint": "v3",
+    "score_full": 0.22448979591836732,
+    "score_ablated": 0.2528735632183908,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000695",
+    "checkpoint": "v3",
+    "score_full": 0.32786885245901637,
+    "score_ablated": 0.3529411764705882,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000695",
+    "checkpoint": "v3",
+    "score_full": 0.32786885245901637,
+    "score_ablated": 0.39999999999999997,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000370",
+    "checkpoint": "v3",
+    "score_full": 0.4096385542168675,
+    "score_ablated": 0.6451612903225806,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000524",
+    "checkpoint": "v3",
+    "score_full": 0.41666666666666663,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000287",
+    "checkpoint": "v3",
+    "score_full": 0.3243243243243243,
+    "score_ablated": 0.3703703703703703,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000287",
+    "checkpoint": "v3",
+    "score_full": 0.3243243243243243,
+    "score_ablated": 0.393939393939394,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000576",
+    "checkpoint": "v3",
+    "score_full": 0.2191780821917808,
+    "score_ablated": 0.35789473684210527,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000292",
+    "checkpoint": "v3",
+    "score_full": 0.5846153846153845,
+    "score_ablated": 0.5999999999999999,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000034",
+    "checkpoint": "v3",
+    "score_full": 0.5211267605633803,
+    "score_ablated": 0.5671641791044776,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000450",
+    "checkpoint": "v3",
+    "score_full": 0.4,
+    "score_ablated": 0.5454545454545454,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000854",
+    "checkpoint": "v3",
+    "score_full": 0.3896103896103896,
+    "score_ablated": 0.41463414634146345,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000491",
+    "checkpoint": "v3",
+    "score_full": 0.4074074074074074,
+    "score_ablated": 0.42553191489361697,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000485",
+    "checkpoint": "v3",
+    "score_full": 0.4,
+    "score_ablated": 0.43999999999999995,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000734",
+    "checkpoint": "v3",
+    "score_full": 0.48571428571428565,
+    "score_ablated": 0.5070422535211268,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000681",
+    "checkpoint": "v3",
+    "score_full": 0.7586206896551724,
+    "score_ablated": 0.9310344827586207,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000379",
+    "checkpoint": "v3",
+    "score_full": 0.4528301886792453,
+    "score_ablated": 0.5641025641025642,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000379",
+    "checkpoint": "v3",
+    "score_full": 0.4528301886792453,
+    "score_ablated": 0.4761904761904762,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000400",
+    "checkpoint": "v3",
+    "score_full": 0.47457627118644075,
+    "score_ablated": 0.6545454545454545,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000024",
+    "checkpoint": "v3",
+    "score_full": 0.37333333333333335,
+    "score_ablated": 0.5957446808510639,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000722",
+    "checkpoint": "v3",
+    "score_full": 0.4067796610169492,
+    "score_ablated": 0.5066666666666667,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000021",
+    "checkpoint": "v3",
+    "score_full": 0.509090909090909,
+    "score_ablated": 0.6,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000889",
+    "checkpoint": "v3",
+    "score_full": 0.49056603773584906,
+    "score_ablated": 0.7142857142857144,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000864",
+    "checkpoint": "v3",
+    "score_full": 0.3728813559322034,
+    "score_ablated": 0.4,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000269",
+    "checkpoint": "v3",
+    "score_full": 0.45161290322580644,
+    "score_ablated": 0.6909090909090909,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000549",
+    "checkpoint": "v3",
+    "score_full": 0.32432432432432434,
+    "score_ablated": 0.392156862745098,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000549",
+    "checkpoint": "v3",
+    "score_full": 0.32432432432432434,
+    "score_ablated": 0.6428571428571429,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000122",
+    "checkpoint": "v3",
+    "score_full": 0.631578947368421,
+    "score_ablated": 0.6779661016949152,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000783",
+    "checkpoint": "v3",
+    "score_full": 0.3448275862068966,
+    "score_ablated": 0.5454545454545454,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000783",
+    "checkpoint": "v3",
+    "score_full": 0.3448275862068966,
+    "score_ablated": 0.5714285714285714,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000879",
+    "checkpoint": "v3",
+    "score_full": 0.379746835443038,
+    "score_ablated": 0.4507042253521127,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000879",
+    "checkpoint": "v3",
+    "score_full": 0.379746835443038,
+    "score_ablated": 0.4923076923076923,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000268",
+    "checkpoint": "v3",
+    "score_full": 0.5,
+    "score_ablated": 0.5172413793103448,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000731",
+    "checkpoint": "v3",
+    "score_full": 0.30985915492957744,
+    "score_ablated": 0.39999999999999997,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000731",
+    "checkpoint": "v3",
+    "score_full": 0.30985915492957744,
+    "score_ablated": 0.34782608695652173,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000619",
+    "checkpoint": "v3",
+    "score_full": 0.392156862745098,
+    "score_ablated": 0.45,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000325",
+    "checkpoint": "v3",
+    "score_full": 0.4799999999999999,
+    "score_ablated": 0.6153846153846154,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000325",
+    "checkpoint": "v3",
+    "score_full": 0.4799999999999999,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000220",
+    "checkpoint": "v3",
+    "score_full": 0.5789473684210527,
+    "score_ablated": 0.8888888888888888,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000349",
+    "checkpoint": "v3",
+    "score_full": 0.3404255319148936,
+    "score_ablated": 0.4864864864864865,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000865",
+    "checkpoint": "v3",
+    "score_full": 0.4736842105263158,
+    "score_ablated": 0.5263157894736842,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000470",
+    "checkpoint": "v3",
+    "score_full": 0.4631578947368421,
+    "score_ablated": 0.64,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000470",
+    "checkpoint": "v3",
+    "score_full": 0.4631578947368421,
+    "score_ablated": 0.5576923076923077,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000355",
+    "checkpoint": "v3",
+    "score_full": 0.2777777777777778,
+    "score_ablated": 0.3157894736842105,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000868",
+    "checkpoint": "v3",
+    "score_full": 0.23853211009174313,
+    "score_ablated": 0.3333333333333333,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000885",
+    "checkpoint": "v3",
+    "score_full": 0.29508196721311475,
+    "score_ablated": 0.37837837837837834,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000885",
+    "checkpoint": "v3",
+    "score_full": 0.29508196721311475,
+    "score_ablated": 0.36,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000365",
+    "checkpoint": "v3",
+    "score_full": 0.2758620689655173,
+    "score_ablated": 0.5714285714285714,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000365",
+    "checkpoint": "v3",
+    "score_full": 0.2758620689655173,
+    "score_ablated": 0.3773584905660377,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000000",
+    "checkpoint": "v3",
+    "score_full": 0.20512820512820515,
+    "score_ablated": 0.38636363636363635,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000000",
+    "checkpoint": "v3",
+    "score_full": 0.20512820512820515,
+    "score_ablated": 0.4444444444444445,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000858",
+    "checkpoint": "v3",
+    "score_full": 0.27272727272727276,
+    "score_ablated": 0.4444444444444445,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000054",
+    "checkpoint": "v3",
+    "score_full": 0.4262295081967213,
+    "score_ablated": 0.5098039215686274,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000126",
+    "checkpoint": "v3",
+    "score_full": 0.26229508196721313,
+    "score_ablated": 0.4137931034482759,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000346",
+    "checkpoint": "v3",
+    "score_full": 0.48000000000000004,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000013",
+    "checkpoint": "v3",
+    "score_full": 0.38596491228070173,
+    "score_ablated": 0.456140350877193,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000604",
+    "checkpoint": "v3",
+    "score_full": 0.4827586206896552,
+    "score_ablated": 0.5233644859813085,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000444",
+    "checkpoint": "v3",
+    "score_full": 0.29090909090909084,
+    "score_ablated": 0.4090909090909091,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000444",
+    "checkpoint": "v3",
+    "score_full": 0.29090909090909084,
+    "score_ablated": 0.41379310344827586,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000779",
+    "checkpoint": "v3",
+    "score_full": 0.43589743589743585,
+    "score_ablated": 0.44776119402985076,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000592",
+    "checkpoint": "v3",
+    "score_full": 0.42028985507246375,
+    "score_ablated": 0.4528301886792452,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000843",
+    "checkpoint": "v3",
+    "score_full": 0.6666666666666667,
+    "score_ablated": 0.7777777777777778,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000843",
+    "checkpoint": "v3",
+    "score_full": 0.6666666666666667,
+    "score_ablated": 0.8484848484848485,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000721",
+    "checkpoint": "v3",
+    "score_full": 0.4545454545454545,
+    "score_ablated": 0.5151515151515151,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000130",
+    "checkpoint": "v3",
+    "score_full": 0.42857142857142855,
+    "score_ablated": 0.5853658536585366,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000130",
+    "checkpoint": "v3",
+    "score_full": 0.42857142857142855,
+    "score_ablated": 0.4473684210526316,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000411",
+    "checkpoint": "v3",
+    "score_full": 0.5476190476190476,
+    "score_ablated": 0.6265060240963856,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000144",
+    "checkpoint": "v3",
+    "score_full": 0.3711340206185567,
+    "score_ablated": 0.39583333333333337,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000804",
+    "checkpoint": "v3",
+    "score_full": 0.4186046511627907,
+    "score_ablated": 0.5185185185185185,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000448",
+    "checkpoint": "v3",
+    "score_full": 0.4597701149425288,
+    "score_ablated": 0.7272727272727274,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000283",
+    "checkpoint": "v3",
+    "score_full": 0.2857142857142857,
+    "score_ablated": 0.3611111111111111,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000406",
+    "checkpoint": "v3",
+    "score_full": 0.29545454545454547,
+    "score_ablated": 0.4197530864197531,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000752",
+    "checkpoint": "v3",
+    "score_full": 0.8235294117647058,
+    "score_ablated": 1.0,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000752",
+    "checkpoint": "v3",
+    "score_full": 0.8235294117647058,
+    "score_ablated": 1.0,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000306",
+    "checkpoint": "v3",
+    "score_full": 0.4814814814814815,
+    "score_ablated": 0.5714285714285714,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000814",
+    "checkpoint": "v3",
+    "score_full": 0.4444444444444445,
+    "score_ablated": 0.6530612244897959,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000898",
+    "checkpoint": "v3",
+    "score_full": 0.5,
+    "score_ablated": 0.568421052631579,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000281",
+    "checkpoint": "v3",
+    "score_full": 0.41975308641975306,
+    "score_ablated": 0.4375,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000753",
+    "checkpoint": "v3",
+    "score_full": 0.5753424657534246,
+    "score_ablated": 0.6363636363636364,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000896",
+    "checkpoint": "v3",
+    "score_full": 0.4722222222222222,
+    "score_ablated": 0.48717948717948717,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000521",
+    "checkpoint": "v3",
+    "score_full": 0.47407407407407404,
+    "score_ablated": 0.5308641975308641,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000521",
+    "checkpoint": "v3",
+    "score_full": 0.47407407407407404,
+    "score_ablated": 0.5323741007194245,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000451",
+    "checkpoint": "v3",
+    "score_full": 0.3252032520325204,
+    "score_ablated": 0.3448275862068966,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000337",
+    "checkpoint": "v3",
+    "score_full": 0.38260869565217387,
+    "score_ablated": 0.43564356435643564,
+    "ablated_condition": "score_no_sar"
+  },
+  {
+    "example_id": "ablation_paired_000084",
+    "checkpoint": "v3",
+    "score_full": 0.4482758620689655,
+    "score_ablated": 0.5,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000484",
+    "checkpoint": "v3",
+    "score_full": 0.4029850746268657,
+    "score_ablated": 0.4132231404958678,
+    "ablated_condition": "score_no_optical"
+  },
+  {
+    "example_id": "ablation_paired_000484",
+    "checkpoint": "v3",
+    "score_full": 0.4029850746268657,
+    "score_ablated": 0.43636363636363634,
+    "ablated_condition": "score_no_sar"
+  }
+]

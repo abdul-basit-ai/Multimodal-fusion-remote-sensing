@@ -1,0 +1,9 @@
+{
+  "checkpoint": "zero_shot",
+  "n": 100,
+  "avg_attn_image_1": 0.030438250000000003,
+  "avg_attn_image_2": 0.02520757,
+  "avg_attn_text": 0.9443749699999999,
+  "bimodal_collapse_count": 0,
+  "bimodal_collapse_rate": 0.0
+}

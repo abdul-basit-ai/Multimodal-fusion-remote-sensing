@@ -1,0 +1,48 @@
+[
+  {
+    "modality": "rgb_sar_paired",
+    "task_type": "captioning",
+    "checkpoint": "v1",
+    "n": 2,
+    "mean_score_full": 0.5352016404647983,
+    "mean_mis_optical": -0.09594590051880827,
+    "mean_mis_sar": 0.012175324675324672,
+    "mean_mis_metadata": 0.0,
+    "mean_mis_image": -0.008053491500011,
+    "mean_score_no_image": 0.5432551319648093
+  },
+  {
+    "modality": "rgb_sar_paired",
+    "task_type": "localization",
+    "checkpoint": "v1",
+    "n": 100,
+    "mean_score_full": 0.47182475400213614,
+    "mean_mis_optical": -0.00847293796076605,
+    "mean_mis_sar": 0.003272312335176489,
+    "mean_mis_metadata": 0.0,
+    "mean_mis_image": -0.013069024214041188,
+    "mean_score_no_image": 0.4848937782161775
+  },
+  {
+    "modality": "rgb_sar_paired",
+    "task_type": "vqa",
+    "checkpoint": "v1",
+    "n": 66,
+    "mean_score_full": 0.4920470695955361,
+    "mean_mis_optical": -0.008661263713087869,
+    "mean_mis_sar": 0.0038281680052465747,
+    "mean_mis_metadata": 0.0,
+    "mean_mis_image": 0.0037106147489787598,
+    "mean_score_no_image": 0.4883364548465572
+  },
+  {
+    "modality": "sar",
+    "task_type": "localization",
+    "checkpoint": "v1",
+    "n": 1,
+    "mean_score_full": 0.9090909090909091,
+    "mean_mis_metadata": 0.0,
+    "mean_mis_image": 0.0,
+    "mean_score_no_image": 0.9090909090909091
+  }
+]
