@@ -114,22 +114,8 @@ Paired data consistently has the lowest performance — an early signal that cro
 
 The core contribution. Five diagnostic tests evaluate whether models genuinely use visual information on paired optical+SAR data, run across all checkpoints (zero-shot, v1, v2, v3) for both models.
 
-### Test 1: Modality Importance Scores (MIS)
 
-Measures the causal contribution of each input modality by comparing model output with vs. without each component. MIS near 0 means the modality has no causal effect on the output.
-
-**Average MIS on paired localization data (n=100):**
-
-| Checkpoint | Qwen MIS_image | InternVL MIS_image |
-|---|---|---|
-| zero_shot | +0.055 | -0.004 |
-| v1 | -0.013 | +0.011 |
-| v2 | -0.011 | +0.016 |
-| v3 | +0.007 | +0.007 |
-
-All values are within +/-0.06 — effectively zero. Images have no meaningful causal impact on model outputs for paired data. Metadata MIS is exactly 0.0 in all conditions.
-
-### Test 2: Counterfactual Sensitivity
+### Test : Counterfactual Sensitivity
 
 Swaps images or metadata between different examples and measures how often the model's output changes (flip rate). High flip rate = sensitive to that input.
 
@@ -142,7 +128,7 @@ Swaps images or metadata between different examples and measures how often the m
 
 Models are sensitive to swaps but metadata consistently produces higher flip rates than images. Fine-tuning reduces sensitivity, particularly for Qwen.
 
-### Test 3: Attention Distribution
+### Test : Attention Distribution
 
 Measures what fraction of the model's attention goes to image tokens vs. text tokens.
 
@@ -155,7 +141,7 @@ Measures what fraction of the model's attention goes to image tokens vs. text to
 
 Both models are overwhelmingly text-dominant. Qwen's image attention drops from 19.5% to 7.5% with fine-tuning — LoRA actively teaches the model to attend less to images. InternVL is even more text-dominant at 94-96% throughout.
 
-### Test 4: Structured Breakdown
+### Test : Structured Breakdown
 
 Compares multimodal performance against unimodal baselines (best single-modality score) per example.
 
@@ -168,7 +154,7 @@ Compares multimodal performance against unimodal baselines (best single-modality
 
 40-58% of examples perform **worse** with multimodal input than with the best single modality alone. Adding the second image is not just unhelpful — it actively degrades performance for a large fraction of examples.
 
-### Test 5: Probing (Decodability vs. Behavioral Reliance)
+### Test : Probing (Decodability vs. Behavioral Reliance)
 
 Trains linear probes on hidden states extracted from image token positions to predict task labels. Compares probe accuracy (what information is *encoded*) against MIS (what information is *used*).
 
