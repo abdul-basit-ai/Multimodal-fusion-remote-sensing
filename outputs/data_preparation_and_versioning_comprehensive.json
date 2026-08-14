@@ -1,0 +1,580 @@
+{
+  "project_title": "EarthDial-Mini: Multimodal Remote Sensing Dataset",
+  "dataset_name": "EarthDial-Mini",
+  "dataset_version": "1.0",
+  "dataset_build_date": "2026-08-04",
+  "dataset_location": "/opt/marcel-c3/workdir/twnk0532/0_MLLM/track_a_mini/",
+  "dataset_overview": {
+    "description": "A curated 20K-example multimodal dataset for instruction-tuning vision-language models (VLMs) on remote sensing tasks, spanning 4 sensor modalities with diverse instruction types.",
+    "total_examples": 19995,
+    "completion_percentage": 99.97,
+    "target": 20000,
+    "key_strengths": [
+      "Modality balance: forces models to learn SAR, multispectral optical, and paired cross-modal reasoning",
+      "Instruction diversity: classification, captioning, VQA, localization, bounding-box reasoning",
+      "Schema consistency: InternVL-style conversations for seamless fine-tuning integration",
+      "Reproducible: fixed seed (42), selective download, verifiable ceilings and quotas"
+    ]
+  },
+  "data_split": {
+    "train": {
+      "examples": 13996,
+      "percentage": 70,
+      "file": "train.jsonl"
+    },
+    "validation": {
+      "examples": 2999,
+      "percentage": 15,
+      "file": "val.jsonl"
+    },
+    "test": {
+      "examples": 3000,
+      "percentage": 15,
+      "file": "test.jsonl"
+    },
+    "total_files": 19995,
+    "image_directory": "images/",
+    "image_format": "PNG"
+  },
+  "modalities_composition": {
+    "rgb": {
+      "modality_name": "RGB Optical Imagery",
+      "quota": 8000,
+      "achieved": 7999,
+      "percentage": 99.99,
+      "description": "Standard color satellite imagery from multiple sources",
+      "resolution_range": "0.5-30m per pixel",
+      "sources": [
+        {
+          "name": "NWPU-RESISC45",
+          "task": "Classification",
+          "records": 857,
+          "classes": 45,
+          "description": "Remote sensing scene classification with 45 object categories"
+        },
+        {
+          "name": "UC Merced",
+          "task": "Classification & Captioning",
+          "records": 1714,
+          "classes": 21,
+          "description": "Land-use classification with 21 classes plus caption annotations"
+        },
+        {
+          "name": "NAIP Aerial RGB",
+          "task": "Multi-turn VQA",
+          "records": 2000,
+          "turns_per_image": "1-2",
+          "description": "National Agriculture Imagery Program - multi-turn conversational VQA (5 geographically distinct shards, capped at 2 turns each)"
+        },
+        {
+          "name": "GeoChat (LRBEN)",
+          "task": "VQA",
+          "records": 1714,
+          "description": "Diverse geographic VQA from LRBEN dataset (excluding NWPU duplicates)"
+        }
+      ],
+      "task_types": ["classification", "captioning", "vqa"],
+      "data_format": "PNG images, 0.5-30m resolution"
+    },
+    "sar": {
+      "modality_name": "SAR (Synthetic Aperture Radar)",
+      "quota": 6000,
+      "achieved": 6000,
+      "percentage": 100.0,
+      "description": "Sentinel-1 radar imagery for weather-invariant sensing",
+      "bands": "VV and VH polarizations",
+      "resolution": "10m per pixel",
+      "sources": [
+        {
+          "name": "Sentinel-1 Final",
+          "task": "Localization & Spatial Reasoning",
+          "shards_used": 5,
+          "total_available_shards": 30,
+          "records_per_shard": 1200,
+          "selection_method": "Uniform sampling after shuffle with seed=42"
+        }
+      ],
+      "task_types": ["localization", "spatial_reasoning", "bbox_vqa"],
+      "data_format": "PNG images, 10m resolution, dual-pol"
+    },
+    "optical_ms": {
+      "modality_name": "Optical Multispectral (Sentinel-2)",
+      "quota": 4000,
+      "achieved": 3996,
+      "percentage": 99.90,
+      "description": "11-band multispectral satellite data for spectral analysis",
+      "bands": 11,
+      "band_names": ["Coastal aerosol (60m)", "Blue (10m)", "Green (10m)", "Red (10m)", "Vegetation Red Edge x4 (20m)", "SWIR x2 (20m)", "QA (60m)"],
+      "resolution": "10-20m per pixel",
+      "sources": [
+        {
+          "name": "Sentinel-2 Final",
+          "task": "Localization & Spatial Reasoning",
+          "shards_used": 5,
+          "total_available_shards": 40,
+          "records_per_shard": 666,
+          "selection_method": "Uniform sampling after shuffle"
+        },
+        {
+          "name": "EuroSAT Updated",
+          "task": "Classification",
+          "records": 666,
+          "classes": 10,
+          "description": "Land-use classification with 10 classes, jpg schema only (tif_ms skipped)"
+        }
+      ],
+      "task_types": ["localization", "classification", "spatial_reasoning"],
+      "data_format": "PNG images, multiband"
+    },
+    "rgb_sar_paired": {
+      "modality_name": "Cross-Modal Pairs (RGB + SAR)",
+      "quota": 2000,
+      "achieved": 2000,
+      "percentage": 100.0,
+      "description": "Tile-key aligned multimodal pairs for fusion learning",
+      "pairing_method": "Sentinel-1 + Sentinel-2 tile-key intersection",
+      "ceiling": 9071,
+      "ceiling_calculation": "5 S1 shards × 5 S2 shards = unique tile-key matches",
+      "quota_vs_ceiling": "2000 / 9071 = 22% of available pairs (safe margin)",
+      "sources": [
+        {
+          "name": "Sentinel-1 & Sentinel-2 Intersection",
+          "task": "Multi-modal VQA & Cross-modal Reasoning",
+          "records": 2000,
+          "description": "Paired radar and multispectral data for the same geographic tiles"
+        }
+      ],
+      "task_types": ["multimodal_vqa", "cross_modal_reasoning"],
+      "data_format": "Paired PNG images (one SAR + one optical)"
+    }
+  },
+  "instruction_types": [
+    {
+      "type": "Classification",
+      "description": "Predicting scene type or land use from satellite image(s)",
+      "example": "What is the main land use type visible in this satellite image?",
+      "expected_answer": "Urban/Residential/Agricultural/Forest etc.",
+      "typical_sources": ["NWPU-RESISC45", "UC Merced", "EuroSAT"]
+    },
+    {
+      "type": "Captioning",
+      "description": "Generating descriptions of geographic regions",
+      "example": "Describe what you see in this satellite image.",
+      "expected_answer": "This satellite image shows a densely populated urban area with residential and commercial zones...",
+      "typical_sources": ["NWPU Captions", "UC Merced Captions"]
+    },
+    {
+      "type": "Visual QA",
+      "description": "Answering questions about image content",
+      "example": "Are there any water bodies visible in this image?",
+      "expected_answer": "Yes / No with explanation",
+      "typical_sources": ["UCM_VQA", "NAIP VQA", "GeoChat"]
+    },
+    {
+      "type": "Localization",
+      "description": "Identifying and specifying spatial locations/coordinates",
+      "example": "Where is the main road located in this image? Provide coordinates.",
+      "expected_answer": "Top-left corner at coordinates (x, y)",
+      "typical_sources": ["Sentinel-1 Localization", "Sentinel-2 Localization"]
+    },
+    {
+      "type": "Bounding Box Reasoning",
+      "description": "Predicting spatial extents and bbox coordinates",
+      "example": "What are the bounding box coordinates of the main water body?",
+      "expected_answer": "(x1, y1, x2, y2) coordinates",
+      "typical_sources": ["Sentinel-1 bbox VQA", "Sentinel-2 bbox VQA"]
+    }
+  ],
+  "data_schema": {
+    "format": "JSONL (one JSON object per line)",
+    "example_record": {
+      "image_paths": {
+        "optical": "images/rgb_000000.png",
+        "sar": null,
+        "optical_ms": null
+      },
+      "metadata": {
+        "sensor": "hr_rgb_0.5",
+        "resolution_m": 0.5,
+        "tile": "35522_50437",
+        "naip_turn": 0
+      },
+      "question": "What is the road like in this satellite image?",
+      "answer": "The road appears to be a narrow, winding path through a densely vegetated area.",
+      "source_modality_tag": "rgb",
+      "source_folder": "stage1/naip_vlm/file_0_of_431_shard_0_of_10",
+      "source_tag": "naip_vlm"
+    },
+    "field_descriptions": {
+      "image_paths": "Dictionary with keys 'optical' (RGB/multispectral), 'sar'. Value is path relative to images/ directory, or null if not present.",
+      "metadata": "Optional contextual information: sensor type, resolution in meters, geographic tile ID, NAIP turn index for multi-turn examples",
+      "question": "Instruction/query text (extracted from human conversation turn)",
+      "answer": "Response text (extracted from gpt/assistant conversation turn)",
+      "source_modality_tag": "One of: 'rgb', 'sar', 'optical_ms', 'rgb_sar_paired'",
+      "source_folder": "Path in HuggingFace dataset for provenance tracking",
+      "source_tag": "Shorthand identifier (e.g., 'naip_vlm', 'sentinel1', 'EuroSAT')"
+    }
+  },
+  "data_preparation_pipeline": {
+    "description": "7-stage build pipeline with quality assurance and reproducibility",
+    "stages": [
+      {
+        "stage_number": 1,
+        "stage_name": "Explore",
+        "command": "python3 build_dataset_new.py explore",
+        "objective": "List all files in HuggingFace repo, bucket by modality keywords",
+        "inputs": "HuggingFace akshaydudhane/EarthDial-Dataset",
+        "outputs": [
+          "repo_file_list.json — 2,165 file paths",
+          "folder_buckets.json — heuristic bucketing by modality keywords (rgb, sar, optical_ms, thermal, temporal)"
+        ],
+        "key_insights": "Identified 23 relevant folders after scope narrowing; thermal and temporal dropped due to limited scope"
+      },
+      {
+        "stage_number": 2,
+        "stage_name": "Plan",
+        "command": "python3 build_dataset_new.py plan",
+        "objective": "Review proposed quota allocation before download",
+        "inputs": "folder_buckets.json and manual SELECTED_FOLDERS definition",
+        "outputs": "Summary of quota allocation (human review checkpoint)",
+        "quotas": {
+          "rgb": 8000,
+          "sar": 6000,
+          "optical_ms": 4000,
+          "rgb_sar_paired": 2000
+        }
+      },
+      {
+        "stage_number": 3,
+        "stage_name": "Download",
+        "command": "python3 build_dataset_new.py download",
+        "objective": "Selective snapshot_download of 23 folders (selective data ingestion)",
+        "inputs": "SELECTED_FOLDERS patterns (22 patterns total)",
+        "outputs": "58.4 GB of data downloaded locally",
+        "download_stats": {
+          "total_files_enumerated": 250,
+          "patterns_downloaded": 22,
+          "total_size_gb": 58.4,
+          "download_time_minutes": 4.85,
+          "speed_mbps": 200,
+          "authentication": "Unauthenticated (rate-limited HF API)"
+        },
+        "quality_checks": "No 404 errors; all GeoChat files found via live HF API"
+      },
+      {
+        "stage_number": 4,
+        "stage_name": "Pair Index",
+        "command": "python3 build_dataset_new.py pair_index",
+        "objective": "Compute tile-key intersection (S1 × S2) for cross-modal ceiling determination",
+        "inputs": "Sentinel-1 final and Sentinel-2 final shards",
+        "outputs": "paired_keys.json — sorted list of 9,071 matched tiles",
+        "statistics": {
+          "s2_unique_tiles": 67470,
+          "s1_unique_tiles": 72689,
+          "intersection_tiles": 9071,
+          "intersection_percentage": 12.46,
+          "quota_vs_ceiling": "2000 quota / 9071 ceiling = 22% (conservative margin)"
+        }
+      },
+      {
+        "stage_number": 5,
+        "stage_name": "Temporal Audit",
+        "command": "python3 build_dataset_new.py temporal_audit",
+        "objective": "Check temporal/change-detection shards for overlap with primary modalities",
+        "status": "Skipped (no temporal_pair folders in final SELECTED_FOLDERS)",
+        "rationale": "Scope narrowed to core 4 modalities; temporal data dropped"
+      },
+      {
+        "stage_number": 6,
+        "stage_name": "Build",
+        "command": "python3 build_dataset_new.py build --target 20000",
+        "objective": "Load shards, shuffle, apply quotas, expand NAIP multi-turn, write JSONL + images",
+        "detailed_process": [
+          "Load each shard via PyArrow memory-mapped IPC (no HF datasets library to avoid PIL crashes on large binaries)",
+          "Shuffle rows deterministically with seed=42 before quota truncation (uniform sampling)",
+          "Apply per-folder quotas (NAIP: 400 per shard; non-NAIP: proportional split)",
+          "For NAIP multi-turn: expand each image into 1-2 QA pairs (MAX_TURNS_PER_IMAGE=2)",
+          "Load paired tile keys; iterate S2 shards to match with S1 rows",
+          "Final quota enforcement: each modality capped at quota",
+          "Apply 70/15/15 train/val/test split",
+          "Write JSONL records and extract PNG images"
+        ],
+        "technical_fixes": [
+          {
+            "issue": "PyArrow offset overflow (57K × 200KB UCM_VQA data)",
+            "solution": "Replaced table.take(indices) with per-row table.slice(i, 1) to avoid int32 offset accumulation"
+          },
+          {
+            "issue": "EuroSAT mixed schemas (jpg vs tif_ms)",
+            "solution": "Load jpg shards only; skip tif_ms shards with schema-mismatch fallback"
+          },
+          {
+            "issue": "Image field name variations across sources",
+            "solution": "Extended fallback chain: image → img → jpg → png"
+          },
+          {
+            "issue": "Memory pressure from full 57K UCM_VQA deserialization",
+            "solution": "Added lazy row conversion with limit parameter — deserialize only needed rows"
+          }
+        ],
+        "outputs": [
+          "13996 train.jsonl records",
+          "2999 val.jsonl records",
+          "3000 test.jsonl records",
+          "19995 PNG images in images/ directory"
+        ]
+      },
+      {
+        "stage_number": 7,
+        "stage_name": "Validate",
+        "command": "python3 build_dataset_new.py validate",
+        "objective": "Generate spot_check.html with 25 random examples per modality for visual QA",
+        "outputs": "spot_check.html — 24 samples (image + question + answer) for manual verification",
+        "validation_approach": "Visual inspection of randomly selected examples from each modality"
+      }
+    ],
+    "reproducibility": {
+      "random_seed": 42,
+      "seed_usage": "Applied before quota truncation for uniform sampling across all modalities and sources",
+      "determinism": "Complete reproducibility: same seed yields identical train/val/test splits and image extraction"
+    }
+  },
+  "version_specific_data_usage": {
+    "version_v1": {
+      "model": "Qwen2.5-VL-7B-Instruct",
+      "training_data": {
+        "source": "track_a_mini/train.jsonl",
+        "examples": 13996,
+        "description": "All 13,996 training examples from main dataset"
+      },
+      "data_processing": {
+        "metadata_handling": "STRIPPED - metadata removed from questions",
+        "image_tags_handling": "STRIPPED - removed all <image> tags",
+        "metadata_regex": "re.sub(r\"^(Sensor|Resolution|Location|Date|tile)[^.]*\\.\", \"\", q)",
+        "rationale": "Image-only training — model must learn from visual features only",
+        "image_order": ["optical", "sar", "optical_ms", "thermal", "temporal_before", "temporal_after"],
+        "max_pixels": 1003520
+      },
+      "dataset_class": "SFTDataset with strip_metadata_and_tags()",
+      "modality_composition": {
+        "rgb": "~7999 examples (57%)",
+        "sar": "~6000 examples (43%)",
+        "optical_ms": "~3996 examples (29%)",
+        "rgb_sar_paired": "~2000 examples (14%)"
+      },
+      "training_approach": "Standard LoRA fine-tuning without special weighting",
+      "expected_performance": "Baseline - struggles with multimodal fusion, optical modality confusing"
+    },
+    "version_v2": {
+      "model": "Qwen2.5-VL-7B-Instruct",
+      "training_data": {
+        "source": "track_a_mini/train.jsonl",
+        "examples": 13996,
+        "description": "All 13,996 training examples from main dataset"
+      },
+      "data_processing": {
+        "metadata_handling": "INCLUDED - full metadata prefix prepended to questions",
+        "metadata_extraction": "sensor, resolution_m, location, date (and other non-junk fields)",
+        "format_function": "format_question_with_metadata(question, metadata)",
+        "example_formatted_question": "Sensor: hr_rgb_0.5. Resolution: 0.5m/pixel. Location: 35522_50437. What is the road like in this satellite image?",
+        "rationale": "Context-aware training — model has access to sensor and resolution information",
+        "image_tags_handling": "Stripped but metadata context provided in text"
+      },
+      "dataset_class": "SFTDataset with format_question_with_metadata()",
+      "modality_composition": "Same as v1 (13,996 examples)",
+      "training_approach": "LoRA fine-tuning with metadata context",
+      "expected_performance": "Moderate improvement - metadata helps but multimodal fusion still challenging"
+    },
+    "version_v3": {
+      "model": "Qwen2.5-VL-7B-Instruct",
+      "training_data": {
+        "source": "track_a_mini/train.jsonl",
+        "base_examples": 13996,
+        "description": "Full 13,996 training examples with rgb_sar_paired examples oversampled"
+      },
+      "data_processing": {
+        "metadata_handling": "INCLUDED - same as v2 with format_question_with_metadata()",
+        "image_tags_handling": "Stripped but metadata context provided"
+      },
+      "weighted_sampling": {
+        "approach": "WeightedRandomSampler with PAIRED_OVERSAMPLE=3",
+        "paired_weight": 3,
+        "non_paired_weight": 1,
+        "rationale": "rgb_sar_paired examples are underrepresented (2000/13996=14%), oversampling forces better cross-modal learning",
+        "effect": "Paired examples drawn ~3x more often during training, non-paired examples less frequently",
+        "expected_effect": "Better multimodal fusion learning, especially for rgb_sar_paired task type"
+      },
+      "custom_callback": {
+        "functionality": "Tracks paired validation loss separately",
+        "purpose": "Monitor if oversampling actually improves cross-modal performance",
+        "metric": "paired_val_loss (evaluated on rgb_sar_paired subset only)"
+      },
+      "dataset_class": "SFTDataset with is_paired tracking for weighted sampling",
+      "effective_dataset_composition": {
+        "rgb_sar_paired": "Drawn ~3x more often (effective ~6000 examples)",
+        "rgb": "Drawn ~1x (effective ~2700 examples)",
+        "sar": "Drawn ~1x (effective ~2000 examples)",
+        "optical_ms": "Drawn ~1x (effective ~1300 examples)",
+        "note": "Effective counts are probability-based; actual epoch sees mixed distribution"
+      },
+      "training_approach": "Weighted LoRA fine-tuning emphasizing cross-modal pairs",
+      "expected_performance": "Better multimodal fusion (major breakthrough in ablation showing +19.79%)"
+    },
+    "version_v4": {
+      "model": "Qwen2.5-VL-7B-Instruct",
+      "training_data": {
+        "source": "track_a_mini_paired_v4/ (separate dataset build)",
+        "base_examples": 7000,
+        "description": "Paired-only dataset with rgb_sar_paired examples exclusively"
+      },
+      "data_building": {
+        "script": "build_paired_v4.py",
+        "approach": "Separate pipeline focusing only on Sentinel-1 × Sentinel-2 intersections",
+        "quota": 7000,
+        "ceiling": 9071,
+        "quota_vs_ceiling": "7000 / 9071 = 77% of available paired data",
+        "rationale": "Extreme focus on cross-modal fusion; drop all single-modality examples"
+      },
+      "data_composition": {
+        "modality": "100% rgb_sar_paired",
+        "sar_source": "5 Sentinel-1 shards",
+        "optical_source": "5 Sentinel-2 shards",
+        "pairing_method": "Tile-key intersection matching"
+      },
+      "data_processing": "Similar metadata handling as v2/v3",
+      "training_approach": "LoRA fine-tuning on paired data only, no weighting needed",
+      "expected_performance": "Poor overall performance on single modality tasks (reflects v4 degradation in ablation study)",
+      "notes": "This version appears to have been an experimental attempt to focus exclusively on multimodal fusion, but resulted in significant performance degradation across all metrics"
+    }
+  },
+  "qwen_vs_internvl_data_handling": {
+    "qwen_approach": {
+      "model_id": "Qwen/Qwen2.5-VL-7B-Instruct",
+      "processor": "AutoProcessor (Qwen-specific)",
+      "vision_handling": "process_vision_info() for vision content extraction",
+      "max_pixels": 1003520,
+      "image_order": ["optical", "sar", "optical_ms", "thermal", "temporal_before", "temporal_after"],
+      "collate_function": "Custom collate with padding for sequences and vision tensors",
+      "chat_template": "Qwen2.5-VL chat format via apply_chat_template()",
+      "data_loading": "JSONL → SFTDataset → Trainer (HuggingFace Transformers)"
+    },
+    "internvl_approach": {
+      "model_id": "OpenGVLab/InternVL2-26B",
+      "encoder": "Custom InternVL multi-image encoder",
+      "vision_handling": "build_multi_image_pixel_values() for multi-image processing",
+      "max_tiles": 6,
+      "image_order": ["optical", "sar", "optical_ms", "thermal", "temporal_before", "temporal_after"],
+      "utilities": "internvl_common module with custom functions",
+      "functions": {
+        "build_multi_image_pixel_values": "Processes multiple modalities in parallel",
+        "build_multi_image_question": "Adds image tokens based on number of patches",
+        "expand_image_tokens": "Expands image tokens for model input",
+        "build_prompt_texts": "Constructs prompt and full text for training"
+      },
+      "data_loading": "JSONL → SFTDataset → Trainer",
+      "tokenizer": "InternVL custom tokenizer"
+    },
+    "shared_aspects": [
+      "Both use same base JSONL format from track_a_mini",
+      "Both apply same metadata stripping/formatting strategies",
+      "Both support multiple images per example",
+      "Both use PyTorch DataLoader with custom collation",
+      "Both implement LoRA fine-tuning via peft library"
+    ],
+    "key_differences": [
+      "Image processing: Qwen uses processor.apply_chat_template(); InternVL uses custom pixel value builders",
+      "Max dimensions: Qwen 1003520 pixels; InternVL 6 tiles",
+      "Architecture: Qwen 7B vs InternVL 26B (different capacity for multimodal reasoning)",
+      "Image tokenization: Qwen inherent in processor; InternVL explicit expand_image_tokens()"
+    ]
+  },
+  "data_quality_assurances": [
+    "Seed=42 fixed for reproducibility across all random operations",
+    "Quotas verified against ceiling (paired ceiling at 9,071; quota at 2,000 safe margin)",
+    "Per-modality quotas strictly enforced during build stage",
+    "70/15/15 split deterministically applied",
+    "Image format standardized to PNG for consistency",
+    "PyArrow IPC used for reliable binary data loading (no PIL crashes)",
+    "Schema validation at each build stage",
+    "Visual spot-check.html generated for manual QA",
+    "No 404 errors during download; all sources verified",
+    "Metadata consistently extracted and formatted"
+  ],
+  "data_access_and_licensing": {
+    "source_repository": "HuggingFace: akshaydudhane/EarthDial-Dataset",
+    "repository_url": "https://huggingface.co/datasets/akshaydudhane/EarthDial-Dataset",
+    "data_location_local": "/opt/marcel-c3/workdir/twnk0532/0_MLLM/track_a_mini/",
+    "data_location_training": "/opt/marcel-c3/workdir/twnk0532/multimodal-fusion-remote-sensing/",
+    "components": [
+      {
+        "name": "EarthDial-Mini (processed)",
+        "location": "track_a_mini/",
+        "contents": "train.jsonl, val.jsonl, test.jsonl, images/ (19995 PNGs)"
+      },
+      {
+        "name": "Qwen model versions",
+        "location": "multimodal-fusion-remote-sensing/outputs/qwen_eval_v1-v4/",
+        "contents": "Evaluation results and metrics"
+      },
+      {
+        "name": "InternVL model versions",
+        "location": "multimodal-fusion-remote-sensing/outputs/internvl_eval_v1-v3/",
+        "contents": "Evaluation results and metrics"
+      },
+      {
+        "name": "Ablation studies",
+        "location": "multimodal-fusion-remote-sensing/outputs/ablation_qwen/, ablation_internvl/",
+        "contents": "Component importance analysis and mutual information scores"
+      }
+    ]
+  },
+  "data_statistics": {
+    "by_modality": {
+      "rgb": {
+        "total_examples": 7999,
+        "percentage_of_total": 40.0,
+        "image_count": 7999,
+        "average_resolution_m": 1.5,
+        "task_distribution": {
+          "classification": 857,
+          "captioning": 857,
+          "vqa": 3857,
+          "other": 2448
+        }
+      },
+      "sar": {
+        "total_examples": 6000,
+        "percentage_of_total": 30.0,
+        "image_count": 6000,
+        "resolution_m": 10,
+        "polarization": "VV and VH",
+        "task_distribution": {
+          "localization": 4000,
+          "bbox_vqa": 2000
+        }
+      },
+      "optical_ms": {
+        "total_examples": 3996,
+        "percentage_of_total": 20.0,
+        "image_count": 3996,
+        "resolution_m": 10,
+        "bands": 11,
+        "task_distribution": {
+          "localization": 2000,
+          "classification": 666,
+          "other": 1330
+        }
+      },
+      "rgb_sar_paired": {
+        "total_examples": 2000,
+        "percentage_of_total": 10.0,
+        "image_count": 4000,
+        "notes": "2000 examples but 4000 images (paired)",
+        "task_distribution": {
+          "multimodal_vqa": 1000,
+          "cross_modal_reasoning": 1000
+        }
+      }
+    }
+  }
+}

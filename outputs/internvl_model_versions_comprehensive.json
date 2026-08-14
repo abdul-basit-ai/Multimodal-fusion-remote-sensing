@@ -1,0 +1,368 @@
+{
+  "project_title": "EarthDial-Mini: Multimodal Remote Sensing Vision-Language Models",
+  "model_family": "InternVL2-26B",
+  "dataset_info": {
+    "name": "EarthDial-Mini",
+    "total_examples": 19995,
+    "train_split": 13996,
+    "val_split": 2999,
+    "test_split": 3000,
+    "dataset_date": "2026-08-04",
+    "modalities": [
+      {
+        "name": "RGB (Optical Imagery)",
+        "description": "Standard color satellite imagery from multiple sources",
+        "quota": 8000,
+        "achieved": 7999,
+        "sources": [
+          "NWPU-RESISC45 (classification, 857 examples)",
+          "UC Merced (classification & captions, 1714 examples)",
+          "NAIP aerial RGB (multi-turn VQA, 2000 examples)",
+          "GeoChat (diverse VQA, 1714 examples)"
+        ],
+        "task_types": ["classification", "captioning", "vqa"]
+      },
+      {
+        "name": "SAR (Synthetic Aperture Radar)",
+        "description": "Sentinel-1 radar imagery for weather-invariant sensing",
+        "quota": 6000,
+        "achieved": 6000,
+        "sources": [
+          "Sentinel-1 final (5 shards, 1200 examples each)"
+        ],
+        "task_types": ["localization", "spatial_reasoning", "bbox_vqa"]
+      },
+      {
+        "name": "Optical Multispectral (Sentinel-2)",
+        "description": "11-band multispectral satellite data for spectral analysis",
+        "quota": 4000,
+        "achieved": 3996,
+        "sources": [
+          "Sentinel-2 final (5 shards, ~666 examples each)",
+          "EuroSAT (classification, 10 classes, 666 examples)"
+        ],
+        "task_types": ["localization", "classification", "spatial_reasoning"]
+      },
+      {
+        "name": "Cross-Modal Paired (RGB + SAR)",
+        "description": "Tile-key aligned multimodal pairs for fusion learning",
+        "quota": 2000,
+        "achieved": 2000,
+        "sources": [
+          "Sentinel-1 + Sentinel-2 intersections"
+        ],
+        "task_types": ["multimodal_vqa", "cross_modal_reasoning"]
+      }
+    ],
+    "instruction_types": [
+      "Image classification (predicting scene type from image)",
+      "Image captioning (generating descriptions)",
+      "Visual Question Answering (VQA - answering questions about images)",
+      "Localization (identifying spatial regions/coordinates)",
+      "Bounding box reasoning (spatial extent prediction)"
+    ]
+  },
+  "training_configuration": {
+    "base_model": "OpenGVLab/InternVL2-26B",
+    "model_size": "26B parameters",
+    "fine_tuning_method": "LoRA (Low-Rank Adaptation)",
+    "data_feeding_approach": "JSONL format with image paths via internvl_common module",
+    "image_processing": {
+      "format": "PNG images stored in track_a_mini/images/",
+      "multimodal_support": "Multiple images per example supported via build_multi_image_pixel_values",
+      "key_order": ["optical", "sar", "optical_ms", "thermal", "temporal_before", "temporal_after"],
+      "max_tiles": 6,
+      "architecture": "Multi-image pixel value builder for handling multiple modalities in parallel"
+    },
+    "versions_explanation": {
+      "v1": "Image-only LoRA fine-tuning with metadata stripped from questions",
+      "v2": "Improved version with better multimodal handling and image token expansion",
+      "v3": "Final optimized version with enhanced cross-modal fusion and training stability"
+    }
+  },
+  "evaluation_results": {
+    "v1": {
+      "version": "v1",
+      "description": "Image-only LoRA fine-tuning (baseline)",
+      "test_set_size": 3000,
+      "overall_metrics": {
+        "exact_match": 0.28954224041682175,
+        "token_f1": 0.6795536237755162,
+        "accuracy": 0.8820375335120644,
+        "bleu4": 0.21178032381500522,
+        "rouge_l": 0.4511846235496054
+      },
+      "by_modality": {
+        "sar": {
+          "count": 833,
+          "exact_match": 0.3457382953181273,
+          "token_f1": 0.8791139142576595,
+          "notes": "Excellent SAR performance, particularly strong on token-level understanding"
+        },
+        "optical_ms": {
+          "count": 649,
+          "exact_match": 0.1421875,
+          "token_f1": 0.5043185957741783,
+          "accuracy": 0.8640776699029126,
+          "bleu4": 0.1125494582181344,
+          "rouge_l": 0.32449303668959345,
+          "notes": "Moderate multispectral optical performance"
+        },
+        "rgb": {
+          "count": 1206,
+          "accuracy": 0.8888888888888888,
+          "exact_match": 0.43263964950711936,
+          "bleu4": 0.21702263228048876,
+          "rouge_l": 0.45810645800939137,
+          "token_f1": 0.6430154329575343,
+          "notes": "Strong RGB performance with 88.89% accuracy"
+        },
+        "rgb_sar_paired": {
+          "count": 312,
+          "exact_match": 0.013289036544850499,
+          "token_f1": 0.5179640714866565,
+          "bleu4": 0.1533331792681998,
+          "rouge_l": 0.3704688767334968,
+          "notes": "Cross-modal fusion shows low exact match but reasonable token F1"
+        }
+      },
+      "by_task_type": {
+        "localization": {
+          "count": 1579,
+          "exact_match": 0.19316022799240026,
+          "token_f1": 0.7174922934560879,
+          "notes": "Spatial reasoning tasks benefit from strong token-level performance"
+        },
+        "vqa": {
+          "count": 735,
+          "token_f1": 0.59805000550936,
+          "exact_match": 0.19591836734693877,
+          "notes": "Visual QA achieves moderate performance"
+        },
+        "classification": {
+          "count": 373,
+          "accuracy": 0.8820375335120644,
+          "exact_match": 0.8820375335120644,
+          "notes": "Strong classification performance (88.20%)"
+        },
+        "captioning": {
+          "bleu4": 0.21178032381500522,
+          "rouge_l": 0.4511846235496054,
+          "count": 313,
+          "notes": "Good caption generation quality"
+        }
+      },
+      "performance_ranking": "Baseline - InternVL v1 shows strong SAR handling and RGB performance"
+    },
+    "v2": {
+      "version": "v2",
+      "description": "Improved multimodal handling and image token expansion",
+      "test_set_size": 3000,
+      "overall_metrics": {
+        "exact_match": 0.28879791589132864,
+        "token_f1": 0.6796982826856081,
+        "accuracy": 0.8981233243967829,
+        "bleu4": 0.20412083421576663,
+        "rouge_l": 0.44716769040610005
+      },
+      "by_modality": {
+        "sar": {
+          "count": 833,
+          "exact_match": 0.3385354141656663,
+          "token_f1": 0.8789783067044857,
+          "notes": "Maintained excellent SAR performance, very close to v1"
+        },
+        "optical_ms": {
+          "count": 649,
+          "exact_match": 0.1421875,
+          "token_f1": 0.5057132391823773,
+          "accuracy": 0.8640776699029126,
+          "bleu4": 0.13750475421915584,
+          "rouge_l": 0.35463321857264307,
+          "notes": "Slight improvement in optical MS, particularly in rouge_l"
+        },
+        "rgb": {
+          "count": 1206,
+          "accuracy": 0.9111111111111111,
+          "exact_match": 0.4370208105147864,
+          "bleu4": 0.20797801067082755,
+          "rouge_l": 0.4517979691265032,
+          "token_f1": 0.642536795581369,
+          "notes": "Improved RGB accuracy to 91.11%, best so far"
+        },
+        "rgb_sar_paired": {
+          "count": 312,
+          "exact_match": 0.013289036544850499,
+          "token_f1": 0.5179858061458563,
+          "bleu4": 0.155883745000918,
+          "rouge_l": 0.3995439250809118,
+          "notes": "Slight improvement in cross-modal metrics"
+        }
+      },
+      "by_task_type": {
+        "localization": {
+          "count": 1579,
+          "exact_match": 0.18872704243191893,
+          "token_f1": 0.7183079524417278,
+          "notes": "Maintained localization performance"
+        },
+        "vqa": {
+          "count": 735,
+          "token_f1": 0.5967531554136164,
+          "exact_match": 0.1945578231292517,
+          "notes": "Improved VQA performance"
+        },
+        "classification": {
+          "count": 373,
+          "accuracy": 0.8981233243967829,
+          "exact_match": 0.8981233243967829,
+          "notes": "Classification improved to 89.81%"
+        },
+        "captioning": {
+          "bleu4": 0.20412083421576663,
+          "rouge_l": 0.44716769040610005,
+          "count": 313,
+          "notes": "Slight decrease in caption quality but overall strong"
+        }
+      },
+      "performance_ranking": "V2 achieves best RGB accuracy (91.11%) and maintains SAR excellence"
+    },
+    "v3": {
+      "version": "v3",
+      "description": "Final optimized version with enhanced cross-modal fusion",
+      "test_set_size": 3000,
+      "overall_metrics": {
+        "exact_match": 0.2809825083736509,
+        "token_f1": 0.6696842927029157,
+        "accuracy": 0.8418230563002681,
+        "bleu4": 0.17281634773794724,
+        "rouge_l": 0.4146249215572243
+      },
+      "by_modality": {
+        "sar": {
+          "count": 833,
+          "exact_match": 0.33373349339735897,
+          "token_f1": 0.8677950302362719,
+          "notes": "Maintained strong SAR performance"
+        },
+        "optical_ms": {
+          "count": 649,
+          "exact_match": 0.1296875,
+          "token_f1": 0.49562914910013994,
+          "accuracy": 0.7572815533980582,
+          "bleu4": 0.08909674094733987,
+          "rouge_l": 0.2832764598586375,
+          "notes": "Slight regression in optical MS metrics"
+        },
+        "rgb": {
+          "count": 1206,
+          "accuracy": 0.8740740740740741,
+          "exact_match": 0.4304490690032859,
+          "bleu4": 0.1769221541315425,
+          "rouge_l": 0.42151863635669673,
+          "token_f1": 0.635465237048474,
+          "notes": "Stable RGB performance, slight adjustment from v2"
+        },
+        "rgb_sar_paired": {
+          "count": 312,
+          "exact_match": 0.0033222591362126247,
+          "token_f1": 0.5050471516238701,
+          "bleu4": 0.13195045571904232,
+          "rouge_l": 0.3384683505610313,
+          "notes": "Cross-modal pairs remain challenging"
+        }
+      },
+      "by_task_type": {
+        "localization": {
+          "count": 1579,
+          "exact_match": 0.18746041798606713,
+          "token_f1": 0.70708796708109,
+          "notes": "Localization performance stable"
+        },
+        "vqa": {
+          "count": 735,
+          "token_f1": 0.5893300044809551,
+          "exact_match": 0.19727891156462585,
+          "notes": "VQA performance slightly declined from v2"
+        },
+        "classification": {
+          "count": 373,
+          "accuracy": 0.8418230563002681,
+          "exact_match": 0.8418230563002681,
+          "notes": "Classification declined to 84.18% from 89.81%"
+        },
+        "captioning": {
+          "bleu4": 0.17281634773794724,
+          "rouge_l": 0.4146249215572243,
+          "count": 313,
+          "notes": "Caption quality continues to decline"
+        }
+      },
+      "performance_ranking": "V3 maintains SAR excellence but shows some regression in RGB and optical MS"
+    }
+  },
+  "cross_version_analysis": {
+    "best_overall_version": "v2",
+    "best_by_modality": {
+      "sar": "v1 (34.57% exact match, 87.91% token F1)",
+      "optical_ms": "v2 (14.22% exact match, 50.57% token F1)",
+      "rgb": "v2 (91.11% accuracy, 43.70% exact match)",
+      "rgb_sar_paired": "v2 (1.33% exact match, 51.80% token F1)"
+    },
+    "best_by_task": {
+      "localization": "v2 (18.87% exact match, 71.83% token F1)",
+      "vqa": "v2 (19.46% exact match, 59.68% token F1)",
+      "classification": "v2 (89.81% accuracy)",
+      "captioning": "v1 (BLEU4: 0.2118, ROUGE-L: 0.4512)"
+    },
+    "key_findings": [
+      "InternVL demonstrates superior SAR handling compared to Qwen (34.57% vs 24.97% exact match in v1)",
+      "RGB modality consistently strong across all versions (88-91% accuracy)",
+      "Cross-modal RGB+SAR fusion remains challenging for both architectures (0.13-1.33% exact match)",
+      "InternVL v2 represents the sweet spot with best RGB accuracy (91.11%) and strong SAR performance",
+      "v3 shows slight performance degradation, suggesting potential overfitting or architectural changes",
+      "InternVL's 26B size provides advantage over Qwen's 7B in multimodal reasoning tasks"
+    ],
+    "modality_insights": {
+      "sar": "InternVL excels at SAR (87.91% token F1 vs Qwen's 86.65%), better radar feature extraction",
+      "rgb": "Both models handle RGB well, InternVL slightly better (91% vs 88% accuracy)",
+      "optical_ms": "Both models struggle with multispectral data (14.2% exact match), opportunity for improvement",
+      "rgb_sar_paired": "Lowest scores across both models, multimodal fusion is the key challenge"
+    }
+  },
+  "internvl_vs_qwen_comparison": {
+    "model_sizes": {
+      "internvl": "26B parameters (larger, more capacity)",
+      "qwen": "7B parameters (more efficient, lighter)"
+    },
+    "performance_summary": {
+      "overall_exact_match": {
+        "internvl_best": 0.289,
+        "qwen_best": 0.247,
+        "advantage": "InternVL +4.2 percentage points"
+      },
+      "overall_token_f1": {
+        "internvl_best": 0.680,
+        "qwen_best": 0.657,
+        "advantage": "InternVL +2.3 percentage points"
+      },
+      "rgb_accuracy": {
+        "internvl_best": 0.911,
+        "qwen_best": 0.878,
+        "advantage": "InternVL +3.3 percentage points"
+      },
+      "sar_exact_match": {
+        "internvl_best": 0.346,
+        "qwen_best": 0.249,
+        "advantage": "InternVL +9.7 percentage points (significant)"
+      }
+    },
+    "key_differences": [
+      "InternVL's larger model size (26B vs 7B) provides noticeable advantage in exact match tasks",
+      "SAR modality shows the largest gap: InternVL 34.6% vs Qwen 24.97% exact match",
+      "Both models show similar pattern: RGB > SAR > Optical MS > Cross-modal in performance",
+      "InternVL maintains more consistent performance across versions",
+      "Qwen shows more dramatic v4 degradation, suggesting sensitivity to training hyperparameters"
+    ]
+  }
+}

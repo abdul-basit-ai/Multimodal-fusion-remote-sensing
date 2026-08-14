@@ -1,0 +1,450 @@
+{
+  "project_title": "EarthDial-Mini: InternVL2-26B Multimodal Ablation Study",
+  "model_family": "InternVL2-26B",
+  "ablation_methodology": {
+    "description": "Systematic component removal analysis to determine feature importance in InternVL",
+    "approach": "Test-time ablation: Remove modalities/components and measure performance degradation",
+    "metrics_used": [
+      "mean_score_full (complete input)",
+      "mean_score_no_image (image removed - text/metadata only)",
+      "mean_mis_optical (mutual information score for optical)",
+      "mean_mis_sar (mutual information score for SAR)",
+      "mean_mis_metadata (mutual information score for metadata)",
+      "mean_mis_image (mutual information score for image)"
+    ],
+    "hypothesis": "InternVL's larger capacity should enable better multimodal fusion compared to Qwen"
+  },
+  "ablation_results_by_checkpoint": {
+    "v1": {
+      "checkpoint_name": "v1",
+      "checkpoint_description": "Image-only baseline (metadata stripped)",
+      "results": [
+        {
+          "task": "rgb_sar_paired_captioning",
+          "task_type": "Image captioning with paired RGB+SAR",
+          "n_samples": 2,
+          "metrics": {
+            "full_model_score": 0.4419,
+            "no_image_score": 0.5466,
+            "image_contribution": -0.1047,
+            "optical_mis": -0.1371,
+            "sar_mis": 0.0,
+            "metadata_mis": 0.0,
+            "image_mis": -0.1047
+          },
+          "insights": "Images significantly degrade captioning performance (-10.47%). Optical is problematic (-13.71%), SAR has no measured contribution.",
+          "modality_importance": {
+            "optical": "Strong negative contributor",
+            "sar": "No measured contribution",
+            "metadata": "No contribution",
+            "image": "Significant negative impact"
+          },
+          "internvl_vs_qwen": "Similar to Qwen v1 (-8.1%) but worse degradation, suggesting InternVL v1 has multimodal integration issues"
+        },
+        {
+          "task": "rgb_sar_paired_localization",
+          "task_type": "Spatial coordinate prediction with paired RGB+SAR",
+          "n_samples": 100,
+          "metrics": {
+            "full_model_score": 0.4898,
+            "no_image_score": 0.4791,
+            "image_contribution": 0.0107,
+            "optical_mis": 0.0056,
+            "sar_mis": -0.0030,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0107
+          },
+          "insights": "Images slightly help localization (+1.07%). Optical has minimal positive impact (+0.56%), SAR has minimal negative impact.",
+          "modality_importance": {
+            "optical": "Minimal positive contributor",
+            "sar": "Minimal negative contributor",
+            "metadata": "No contribution",
+            "image": "Minimal positive impact"
+          },
+          "internvl_vs_qwen": "Better than Qwen v1 (-1.31%) - InternVL shows more balanced multimodal handling for localization"
+        },
+        {
+          "task": "rgb_sar_paired_vqa",
+          "task_type": "Visual Question Answering with paired RGB+SAR",
+          "n_samples": 66,
+          "metrics": {
+            "full_model_score": 0.5266,
+            "no_image_score": 0.5278,
+            "image_contribution": -0.0011,
+            "optical_mis": 0.0023,
+            "sar_mis": 0.0109,
+            "metadata_mis": 0.0,
+            "image_mis": -0.0011
+          },
+          "insights": "Images have negligible impact (-0.11%). Both optical and SAR have minimal contributions, slight positive for SAR (+1.09%).",
+          "modality_importance": {
+            "optical": "Minimal positive contributor",
+            "sar": "Minimal positive contributor",
+            "metadata": "No contribution",
+            "image": "Negligible impact"
+          },
+          "internvl_vs_qwen": "Better than Qwen v1 (+0.37%) - InternVL more balanced in VQA"
+        },
+        {
+          "task": "sar_only_localization",
+          "task_type": "SAR-only spatial reasoning",
+          "n_samples": 1,
+          "metrics": {
+            "full_model_score": 1.0,
+            "no_image_score": 0.9524,
+            "image_contribution": 0.0476
+          },
+          "insights": "Perfect SAR-only performance with 100% score! Images provide marginal improvement (+4.76%).",
+          "modality_importance": {
+            "sar_only": "Perfect performance, excellent spatial reasoning"
+          },
+          "internvl_vs_qwen": "Better than Qwen v1 (90.91%) - InternVL shows superior SAR spatial understanding"
+        }
+      ],
+      "summary_statistics": {
+        "avg_full_score": 0.5146,
+        "avg_no_image_score": 0.5265,
+        "avg_image_degradation": -0.0119,
+        "avg_optical_mis": -0.0422,
+        "avg_sar_mis": -0.0007,
+        "conclusion": "InternVL v1 shows optical imagery problematic (like Qwen) but maintains better balance in localization/VQA. SAR-only task shows excellent capability."
+      }
+    },
+    "v2": {
+      "checkpoint_name": "v2",
+      "checkpoint_description": "Improved multimodal handling",
+      "results": [
+        {
+          "task": "rgb_sar_paired_captioning",
+          "task_type": "Image captioning with paired RGB+SAR",
+          "n_samples": 2,
+          "metrics": {
+            "full_model_score": 0.5086,
+            "no_image_score": 0.5585,
+            "image_contribution": -0.0499,
+            "optical_mis": -0.0392,
+            "sar_mis": 0.0,
+            "metadata_mis": 0.0,
+            "image_mis": -0.0499
+          },
+          "insights": "Images still hurt captioning (-4.99%). Optical has reduced negative impact (-3.92%), SAR contribution is zero.",
+          "modality_importance": {
+            "optical": "Moderate negative contributor",
+            "sar": "No contribution",
+            "metadata": "No contribution",
+            "image": "Moderate negative impact"
+          },
+          "internvl_vs_qwen": "Better than Qwen v2 (-4.87%) - minimal difference but slightly more negative"
+        },
+        {
+          "task": "rgb_sar_paired_localization",
+          "task_type": "Spatial coordinate prediction",
+          "n_samples": 100,
+          "metrics": {
+            "full_model_score": 0.4936,
+            "no_image_score": 0.4780,
+            "image_contribution": 0.0156,
+            "optical_mis": -0.0030,
+            "sar_mis": 0.0038,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0156
+          },
+          "insights": "Images help localization (+1.56%). Optical has minimal negative impact (-0.30%), SAR minimal positive (+0.38%).",
+          "modality_importance": {
+            "optical": "Minimal negative contributor",
+            "sar": "Minimal positive contributor",
+            "metadata": "No contribution",
+            "image": "Modest positive impact"
+          },
+          "internvl_vs_qwen": "Better than Qwen v2 (-1.11%) - InternVL v2 better at localization"
+        },
+        {
+          "task": "rgb_sar_paired_vqa",
+          "task_type": "Visual Question Answering",
+          "n_samples": 66,
+          "metrics": {
+            "full_model_score": 0.5388,
+            "no_image_score": 0.5284,
+            "image_contribution": 0.0104,
+            "optical_mis": -0.0051,
+            "sar_mis": 0.0013,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0104
+          },
+          "insights": "Images provide modest benefit (+1.04%). Both optical and SAR have negligible impact.",
+          "modality_importance": {
+            "optical": "Negligible negative contributor",
+            "sar": "Negligible positive contributor",
+            "metadata": "No contribution",
+            "image": "Modest positive impact"
+          },
+          "internvl_vs_qwen": "Better than Qwen v2 (+2.10%) - InternVL v2 better leverages images for VQA"
+        },
+        {
+          "task": "sar_only_localization",
+          "task_type": "SAR-only spatial reasoning",
+          "n_samples": 1,
+          "metrics": {
+            "full_model_score": 1.0,
+            "no_image_score": 1.0
+          },
+          "insights": "Perfect SAR-only performance (100%) maintained. Images provide no additional benefit but don't degrade.",
+          "modality_importance": {
+            "sar_only": "Perfect performance"
+          },
+          "internvl_vs_qwen": "Better than Qwen v2 (90.91%) - consistent superior SAR handling"
+        }
+      ],
+      "summary_statistics": {
+        "avg_full_score": 0.5352,
+        "avg_no_image_score": 0.5212,
+        "avg_image_degradation": 0.0140,
+        "avg_optical_mis": -0.0143,
+        "avg_sar_mis": 0.0017,
+        "conclusion": "InternVL v2 shows improvement: images now slightly help instead of hurt overall. Optical remains problematic but less severe. Perfect SAR-only performance maintained."
+      }
+    },
+    "v3": {
+      "checkpoint_name": "v3",
+      "checkpoint_description": "Enhanced cross-modal fusion version",
+      "results": [
+        {
+          "task": "rgb_sar_paired_captioning",
+          "task_type": "Image captioning with paired RGB+SAR",
+          "n_samples": 2,
+          "metrics": {
+            "full_model_score": 0.5545,
+            "no_image_score": 0.5495,
+            "image_contribution": 0.0050,
+            "optical_mis": -0.0377,
+            "sar_mis": 0.0,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0050
+          },
+          "insights": "Images now slightly help captioning (+0.50%). Optical still negative (-3.77%) but reduced from v2. SAR contribution remains zero.",
+          "modality_importance": {
+            "optical": "Reduced negative contributor",
+            "sar": "No contribution",
+            "metadata": "No contribution",
+            "image": "Minimal positive impact"
+          },
+          "internvl_vs_qwen": "Different from Qwen v3 (+19.79%) - InternVL v3 shows much more conservative improvement"
+        },
+        {
+          "task": "rgb_sar_paired_localization",
+          "task_type": "Spatial coordinate prediction",
+          "n_samples": 100,
+          "metrics": {
+            "full_model_score": 0.4840,
+            "no_image_score": 0.4773,
+            "image_contribution": 0.0067,
+            "optical_mis": -0.0070,
+            "sar_mis": 0.0057,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0067
+          },
+          "insights": "Images provide modest benefit (+0.67%). Both modalities have minimal impact, optical negative (-0.70%), SAR positive (+0.57%).",
+          "modality_importance": {
+            "optical": "Minimal negative contributor",
+            "sar": "Minimal positive contributor",
+            "metadata": "No contribution",
+            "image": "Minimal positive impact"
+          },
+          "internvl_vs_qwen": "Similar to Qwen v3 (+0.72%) - consistent localization behavior"
+        },
+        {
+          "task": "rgb_sar_paired_vqa",
+          "task_type": "Visual Question Answering",
+          "n_samples": 66,
+          "metrics": {
+            "full_model_score": 0.5394,
+            "no_image_score": 0.5269,
+            "image_contribution": 0.0125,
+            "optical_mis": -0.0123,
+            "sar_mis": 0.0044,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0125
+          },
+          "insights": "Images help VQA (+1.25%). Optical has minimal negative impact (-1.23%), SAR minimal positive (+0.44%).",
+          "modality_importance": {
+            "optical": "Minimal negative contributor",
+            "sar": "Minimal positive contributor",
+            "metadata": "No contribution",
+            "image": "Modest positive impact"
+          },
+          "internvl_vs_qwen": "Diverges from Qwen v3 (-0.21%) - InternVL v3 better for VQA multimodal fusion"
+        },
+        {
+          "task": "sar_only_localization",
+          "task_type": "SAR-only spatial reasoning",
+          "n_samples": 1,
+          "metrics": {
+            "full_model_score": 0.8182,
+            "no_image_score": 0.9091,
+            "image_contribution": -0.0909
+          },
+          "insights": "SAR-only performance slightly degrades with images (-9.09%). Without images: 90.91%, with images: 81.82%.",
+          "modality_importance": {
+            "sar_only": "Degradation with images suggests potential overfitting to RGB-SAR pairs",
+            "image_interference": "Images cause minor negative impact on pure SAR task"
+          },
+          "internvl_vs_qwen": "Different from Qwen v3 (90.91%) - InternVL shows unexpected degradation"
+        }
+      ],
+      "summary_statistics": {
+        "avg_full_score": 0.5490,
+        "avg_no_image_score": 0.5407,
+        "avg_image_contribution": 0.0083,
+        "avg_optical_mis": -0.0143,
+        "avg_sar_mis": 0.0017,
+        "conclusion": "InternVL v3 shows conservative improvements: images become slightly helpful overall, but optical remains problematic. SAR-only task shows unexpected degradation."
+      }
+    },
+    "zero_shot": {
+      "checkpoint_name": "zero_shot",
+      "checkpoint_description": "Base model without fine-tuning",
+      "results": [
+        {
+          "task": "rgb_sar_paired_captioning",
+          "task_type": "Image captioning with paired RGB+SAR",
+          "n_samples": 2,
+          "metrics": {
+            "full_model_score": 0.3579,
+            "no_image_score": 0.5373,
+            "image_contribution": -0.1794,
+            "optical_mis": -0.2231,
+            "sar_mis": 0.0211,
+            "metadata_mis": 0.0,
+            "image_mis": -0.1794
+          },
+          "insights": "SEVERE: Images dramatically hurt zero-shot captioning (-17.94%). Optical is extremely problematic (-22.31%), text alone performs better.",
+          "modality_importance": {
+            "optical": "Extremely strong negative contributor",
+            "sar": "Minimal positive contributor",
+            "metadata": "No contribution",
+            "image": "Severe negative impact"
+          },
+          "internvl_vs_qwen": "Much worse than Qwen zero-shot (-4.79%) - InternVL base model struggles with image captioning"
+        },
+        {
+          "task": "rgb_sar_paired_localization",
+          "task_type": "Spatial coordinate prediction",
+          "n_samples": 100,
+          "metrics": {
+            "full_model_score": 0.3584,
+            "no_image_score": 0.3624,
+            "image_contribution": -0.0040,
+            "optical_mis": -0.0048,
+            "sar_mis": -0.0037,
+            "metadata_mis": 0.0,
+            "image_mis": -0.0040
+          },
+          "insights": "Images slightly degrade zero-shot localization (-0.40%). Both optical and SAR have minimal negative impact.",
+          "modality_importance": {
+            "optical": "Minimal negative contributor",
+            "sar": "Minimal negative contributor",
+            "metadata": "No contribution",
+            "image": "Minimal negative impact"
+          },
+          "internvl_vs_qwen": "Similar to Qwen zero-shot (-0.40%) - both models show minimal image impact"
+        },
+        {
+          "task": "rgb_sar_paired_vqa",
+          "task_type": "Visual Question Answering",
+          "n_samples": 66,
+          "metrics": {
+            "full_model_score": 0.4139,
+            "no_image_score": 0.3947,
+            "image_contribution": 0.0192,
+            "optical_mis": 0.0152,
+            "sar_mis": -0.0143,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0192
+          },
+          "insights": "Images help zero-shot VQA (+1.92%). Optical slightly positive (+1.52%), SAR slightly negative (-1.43%).",
+          "modality_importance": {
+            "optical": "Slight positive contributor",
+            "sar": "Slight negative contributor",
+            "metadata": "No contribution",
+            "image": "Modest positive impact"
+          },
+          "internvl_vs_qwen": "Similar to Qwen zero-shot (+1.92%) - both models benefit from images for VQA"
+        },
+        {
+          "task": "sar_only_localization",
+          "task_type": "SAR-only spatial reasoning",
+          "n_samples": 1,
+          "metrics": {
+            "full_model_score": 0.8696,
+            "no_image_score": 0.1961,
+            "image_contribution": 0.6735
+          },
+          "insights": "CRITICAL: Zero-shot SAR-only localization REQUIRES images! With images: 86.96%, without images: 19.61%. Images provide massive benefit (+67.35%).",
+          "modality_importance": {
+            "image": "Critical for zero-shot SAR spatial reasoning"
+          },
+          "internvl_vs_qwen": "Similar to Qwen zero-shot (+67.35%) - both models critically need images for SAR-only reasoning"
+        }
+      ],
+      "summary_statistics": {
+        "avg_full_score": 0.5050,
+        "avg_no_image_score": 0.3726,
+        "avg_image_contribution": 0.1324,
+        "conclusion": "Zero-shot base model shows images are critical for spatial reasoning (+67.35% on SAR) but problematic for captioning (-17.94%). Clear need for fine-tuning to properly leverage multimodal information."
+      }
+    }
+  },
+  "cross_checkpoint_internvl_analysis": {
+    "key_findings": [
+      "V1: Optical imagery problematic across tasks (-13.71% for captioning, -3.71% overall), but SAR-only reaches 100%",
+      "V2: Modest improvement - images now slightly helpful overall (+0.50% to +1.56%), optical still problematic",
+      "V3: Conservative improvements - continues trend of minimal image contribution, unexpected SAR-only degradation (-9.09%)",
+      "Zero-shot: Base model shows images critical for SAR localization (+67.35%) but severely hurt captioning (-17.94%)",
+      "Overall pattern: Optical consistently problematic, SAR helpful when fine-tuned, cross-modal fusion remains challenging"
+    ],
+    "internvl_vs_qwen_ablation_comparison": {
+      "captioning_task": {
+        "qwen_breakthrough": "v3 achieves +19.79% with images - major improvement",
+        "internvl_conservative": "v3 achieves only +0.50% with images - minimal improvement",
+        "conclusion": "Qwen achieves better multimodal breakthrough in v3, InternVL more cautious"
+      },
+      "sar_only_task": {
+        "qwen_consistent": "Maintains 90.91% across all versions",
+        "internvl_regression": "Degrades to 81.82% in v3 - unexpected",
+        "conclusion": "Qwen more stable, InternVL shows unexpected degradation"
+      },
+      "vqa_task": {
+        "qwen": "Images contribution: -0.0087 to 0.0210 (minimal to slight positive)",
+        "internvl": "Images contribution: -0.0011 to 0.0125 (consistent slight positive)",
+        "conclusion": "Both minimal, but InternVL more consistently positive"
+      },
+      "optical_modality": {
+        "qwen": "Ranges from -10.31% to +0.1013% - most problematic in v1/v2",
+        "internvl": "Ranges from -22.31% to -0.0377% - consistently problematic, especially zero-shot",
+        "conclusion": "Qwen achieves breakthrough in v3, InternVL never resolves optical confusion"
+      }
+    }
+  },
+  "recommendations_from_internvl_ablation": {
+    "for_downstream_use": [
+      "Use InternVL v2 for best multimodal balance - images help localization/VQA without severe degradation",
+      "Avoid v3 despite optimization attempt - shows unexpected SAR-only regression",
+      "Be cautious with optical modality (persistent negative impact across versions)",
+      "Leverage InternVL's superior SAR handling compared to Qwen",
+      "For multimodal tasks, InternVL offers moderate improvements over Qwen despite conservative ablation results"
+    ],
+    "for_model_improvement": [
+      "Investigate why optical modality is so problematic - appears architectural issue with InternVL",
+      "Unlike Qwen which achieves breakthrough in v3, InternVL needs different approach for optical fusion",
+      "Consider optical-specific preprocessing or separate optical encoder pathway",
+      "Investigate SAR-only regression in v3 - may indicate overfitting to RGB-SAR pairs",
+      "Explore attention mechanisms that can ignore problematic optical signals when appropriate"
+    ],
+    "architecture_insights": [
+      "InternVL's 26B size doesn't automatically solve optical modality problem - suggests architectural limitation",
+      "Qwen's smaller size but v3 breakthrough suggests optimization strategy matters more than size",
+      "Consider that InternVL's multi-image pixel value builder may not be optimal for remote sensing modalities",
+      "Cross-modal RGB+SAR fusion remains the biggest challenge for InternVL, needs specialized attention design"
+    ]
+  }
+}

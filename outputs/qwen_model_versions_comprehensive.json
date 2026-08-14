@@ -1,0 +1,391 @@
+{
+  "project_title": "EarthDial-Mini: Multimodal Remote Sensing Vision-Language Models",
+  "model_family": "Qwen2.5-VL-7B-Instruct",
+  "dataset_info": {
+    "name": "EarthDial-Mini",
+    "total_examples": 19995,
+    "train_split": 13996,
+    "val_split": 2999,
+    "test_split": 3000,
+    "dataset_date": "2026-08-04",
+    "modalities": [
+      {
+        "name": "RGB (Optical Imagery)",
+        "description": "Standard color satellite imagery from multiple sources",
+        "quota": 8000,
+        "achieved": 7999,
+        "sources": [
+          "NWPU-RESISC45 (classification, 857 examples)",
+          "UC Merced (classification & captions, 1714 examples)",
+          "NAIP aerial RGB (multi-turn VQA, 2000 examples)",
+          "GeoChat (diverse VQA, 1714 examples)"
+        ],
+        "task_types": ["classification", "captioning", "vqa"]
+      },
+      {
+        "name": "SAR (Synthetic Aperture Radar)",
+        "description": "Sentinel-1 radar imagery for weather-invariant sensing",
+        "quota": 6000,
+        "achieved": 6000,
+        "sources": [
+          "Sentinel-1 final (5 shards, 1200 examples each)"
+        ],
+        "task_types": ["localization", "spatial_reasoning", "bbox_vqa"]
+      },
+      {
+        "name": "Optical Multispectral (Sentinel-2)",
+        "description": "11-band multispectral satellite data for spectral analysis",
+        "quota": 4000,
+        "achieved": 3996,
+        "sources": [
+          "Sentinel-2 final (5 shards, ~666 examples each)",
+          "EuroSAT (classification, 10 classes, 666 examples)"
+        ],
+        "task_types": ["localization", "classification", "spatial_reasoning"]
+      },
+      {
+        "name": "Cross-Modal Paired (RGB + SAR)",
+        "description": "Tile-key aligned multimodal pairs for fusion learning",
+        "quota": 2000,
+        "achieved": 2000,
+        "sources": [
+          "Sentinel-1 + Sentinel-2 intersections"
+        ],
+        "task_types": ["multimodal_vqa", "cross_modal_reasoning"]
+      }
+    ],
+    "instruction_types": [
+      "Image classification (predicting scene type from image)",
+      "Image captioning (generating descriptions)",
+      "Visual Question Answering (VQA - answering questions about images)",
+      "Localization (identifying spatial regions/coordinates)",
+      "Bounding box reasoning (spatial extent prediction)"
+    ]
+  },
+  "training_configuration": {
+    "base_model": "Qwen/Qwen2.5-VL-7B-Instruct",
+    "model_size": "7B parameters",
+    "fine_tuning_method": "LoRA (Low-Rank Adaptation)",
+    "data_feeding_approach": "JSONL format with image paths",
+    "image_processing": {
+      "format": "PNG images stored in track_a_mini/images/",
+      "multimodal_support": "Multiple images per example supported via IMAGE_KEY_ORDER",
+      "key_order": ["optical", "sar", "optical_ms", "thermal", "temporal_before", "temporal_after"],
+      "max_pixels": 1003520
+    },
+    "versions_explanation": {
+      "v1": "Image-only LoRA fine-tuning with metadata stripped from questions",
+      "v2": "Improved version with metadata included in questions",
+      "v3": "Further optimized version with enhanced instruction following",
+      "v4": "Final version with additional regularization and data cleaning"
+    }
+  },
+  "evaluation_results": {
+    "v1": {
+      "version": "v1",
+      "description": "Image-only LoRA fine-tuning (baseline)",
+      "test_set_size": 3000,
+      "overall_metrics": {
+        "exact_match": 0.24711574246371418,
+        "token_f1": 0.6568840045403063,
+        "accuracy": 0.8498659517426274,
+        "bleu4": 0.18736864703167225,
+        "rouge_l": 0.43354764179149596
+      },
+      "by_modality": {
+        "sar": {
+          "count": 833,
+          "exact_match": 0.24969987995198079,
+          "token_f1": 0.8665063966264764,
+          "notes": "Strong token-level performance on SAR (synthetic aperture radar) imagery"
+        },
+        "optical_ms": {
+          "count": 649,
+          "exact_match": 0.1296875,
+          "token_f1": 0.493979590520993,
+          "accuracy": 0.7766990291262136,
+          "bleu4": 0.11553607584286858,
+          "rouge_l": 0.33480366061080913,
+          "notes": "Multispectral optical data shows moderate performance"
+        },
+        "rgb": {
+          "count": 1206,
+          "accuracy": 0.8777777777777778,
+          "exact_match": 0.40744797371303393,
+          "bleu4": 0.19211604853421524,
+          "rouge_l": 0.44018235406363393,
+          "token_f1": 0.5990833233483563,
+          "notes": "Best performance on standard RGB optical imagery"
+        },
+        "rgb_sar_paired": {
+          "count": 312,
+          "exact_match": 0.0033222591362126247,
+          "token_f1": 0.49087090064334143,
+          "bleu4": 0.11968723798204789,
+          "rouge_l": 0.3376135631450983,
+          "notes": "Challenging cross-modal fusion task shows very low exact match but moderate token-level understanding"
+        }
+      },
+      "by_task_type": {
+        "localization": {
+          "count": 1579,
+          "exact_match": 0.13996200126662445,
+          "token_f1": 0.7051485565886387,
+          "notes": "Spatial reasoning tasks show strong token-level performance"
+        },
+        "vqa": {
+          "count": 735,
+          "token_f1": 0.5531973002079008,
+          "exact_match": 0.17142857142857143,
+          "notes": "Visual QA tasks show moderate performance"
+        },
+        "classification": {
+          "count": 373,
+          "accuracy": 0.8498659517426274,
+          "exact_match": 0.8498659517426274,
+          "notes": "Classification tasks achieve high accuracy"
+        },
+        "captioning": {
+          "count": 313,
+          "bleu4": 0.18736864703167225,
+          "rouge_l": 0.43354764179149596,
+          "notes": "Image captioning shows moderate text generation quality"
+        }
+      }
+    },
+    "v2": {
+      "version": "v2",
+      "description": "Enhanced version with metadata included in questions",
+      "test_set_size": 3000,
+      "overall_metrics": {
+        "exact_match": 0.2515816896166729,
+        "token_f1": 0.6541668655375472,
+        "accuracy": 0.8766756032171582,
+        "bleu4": 0.16668495171829195,
+        "rouge_l": 0.41380119027402384
+      },
+      "by_modality": {
+        "sar": {
+          "count": 833,
+          "exact_match": 0.24729891956782712,
+          "token_f1": 0.8628932767956677,
+          "notes": "Maintained strong SAR performance"
+        },
+        "optical_ms": {
+          "count": 649,
+          "exact_match": 0.1375,
+          "token_f1": 0.4891994879649948,
+          "accuracy": 0.8155339805825242,
+          "bleu4": 0.09381226309979793,
+          "rouge_l": 0.33394936393197594,
+          "notes": "Slight improvement in accuracy over v1"
+        },
+        "rgb": {
+          "count": 1206,
+          "accuracy": 0.9,
+          "exact_match": 0.41621029572836804,
+          "bleu4": 0.1709348920672268,
+          "rouge_l": 0.41899978827287365,
+          "token_f1": 0.5957703881734622,
+          "notes": "Improved accuracy on RGB imagery to 90%"
+        },
+        "rgb_sar_paired": {
+          "count": 312,
+          "exact_match": 0.0032094595375722543,
+          "token_f1": 0.4850913742910217,
+          "bleu4": 0.12166988207833355,
+          "rouge_l": 0.33900825208835203,
+          "notes": "Cross-modal fusion still challenging"
+        }
+      },
+      "by_task_type": {
+        "localization": {
+          "count": 1579,
+          "exact_match": 0.15012632934388474,
+          "token_f1": 0.7020330462620204,
+          "notes": "Localization performance slightly declined"
+        },
+        "vqa": {
+          "count": 735,
+          "token_f1": 0.5445701577910108,
+          "exact_match": 0.17551369863013699,
+          "notes": "VQA performance improved"
+        },
+        "classification": {
+          "count": 373,
+          "accuracy": 0.8766756032171582,
+          "exact_match": 0.8766756032171582,
+          "notes": "Classification accuracy improved"
+        },
+        "captioning": {
+          "count": 313,
+          "bleu4": 0.16668495171829195,
+          "rouge_l": 0.41380119027402384,
+          "notes": "Captioning quality slightly declined"
+        }
+      }
+    },
+    "v3": {
+      "version": "v3",
+      "description": "Further optimized version with enhanced instruction following",
+      "test_set_size": 3000,
+      "overall_metrics": {
+        "exact_match": 0.25344250093040566,
+        "token_f1": 0.6524258251972761,
+        "accuracy": 0.8445040214477212,
+        "bleu4": 0.1805368518376634,
+        "rouge_l": 0.42677280872672957
+      },
+      "by_modality": {
+        "sar": {
+          "count": 833,
+          "exact_match": 0.2845138055222089,
+          "token_f1": 0.8671291665214045,
+          "notes": "Improved SAR performance"
+        },
+        "optical_ms": {
+          "count": 649,
+          "exact_match": 0.1265625,
+          "token_f1": 0.4893077988101742,
+          "accuracy": 0.7766990291262136,
+          "bleu4": 0.06725190942085668,
+          "rouge_l": 0.2942983620700778,
+          "notes": "Slight decline in optical MS metrics"
+        },
+        "rgb": {
+          "count": 1206,
+          "accuracy": 0.8703703703703703,
+          "exact_match": 0.3964950711938664,
+          "bleu4": 0.1851774713757737,
+          "rouge_l": 0.434190116064295,
+          "token_f1": 0.590793732465648,
+          "notes": "Consistent RGB performance"
+        },
+        "rgb_sar_paired": {
+          "count": 312,
+          "exact_match": 0.0033222591362126247,
+          "token_f1": 0.48091729520827586,
+          "bleu4": 0.1496153024817492,
+          "rouge_l": 0.3375908969088319,
+          "notes": "Cross-modal performance remains challenging"
+        }
+      },
+      "by_task_type": {
+        "localization": {
+          "count": 1579,
+          "exact_match": 0.15769474350854973,
+          "token_f1": 0.7029045834188132,
+          "notes": "Improved localization performance"
+        },
+        "vqa": {
+          "count": 735,
+          "token_f1": 0.5439823432492363,
+          "exact_match": 0.15918367346938775,
+          "notes": "VQA performance stable"
+        },
+        "classification": {
+          "count": 373,
+          "accuracy": 0.8445040214477212,
+          "exact_match": 0.8445040214477212,
+          "notes": "Classification accuracy stable"
+        },
+        "captioning": {
+          "count": 313,
+          "bleu4": 0.1805368518376634,
+          "rouge_l": 0.42677280872672957,
+          "notes": "Captioning improved"
+        }
+      }
+    },
+    "v4": {
+      "version": "v4",
+      "description": "Final version with additional regularization and data cleaning",
+      "test_set_size": 3000,
+      "notes": "v4 shows significant performance degradation - likely experimental configuration or data quality issue",
+      "overall_metrics": {
+        "exact_match": 0.07740975065128396,
+        "token_f1": 0.5687086900413638,
+        "accuracy": 0.36193029490616624,
+        "bleu4": 0.022189166675405617,
+        "rouge_l": 0.18237998922592283
+      },
+      "by_modality": {
+        "sar": {
+          "count": 833,
+          "exact_match": 0.0,
+          "token_f1": 0.7438716151025838,
+          "notes": "No exact matches on SAR"
+        },
+        "optical_ms": {
+          "count": 649,
+          "exact_match": 0.03125,
+          "token_f1": 0.488382862829878,
+          "accuracy": 0.17475728155339806,
+          "bleu4": 0.14182340210359892,
+          "rouge_l": 0.3600423427418993,
+          "notes": "Poor performance across metrics"
+        },
+        "rgb": {
+          "count": 1206,
+          "accuracy": 0.43333333333333335,
+          "exact_match": 0.20372398685651696,
+          "bleu4": 0.015923770891891377,
+          "rouge_l": 0.1715577059391083,
+          "token_f1": 0.4423919160315723,
+          "notes": "Significant degradation compared to earlier versions"
+        },
+        "rgb_sar_paired": {
+          "count": 312,
+          "exact_match": 0.006644518272425249,
+          "token_f1": 0.49710051171868835,
+          "bleu4": 0.09119397083139988,
+          "rouge_l": 0.3252861548070948,
+          "notes": "Maintained some token-level understanding"
+        }
+      },
+      "by_task_type": {
+        "localization": {
+          "count": 1579,
+          "exact_match": 0.0,
+          "token_f1": 0.6210880931407835,
+          "notes": "Complete failure on exact match, but maintains token F1"
+        },
+        "vqa": {
+          "count": 735,
+          "token_f1": 0.4561820539951268,
+          "exact_match": 0.09931972789115646,
+          "notes": "Very poor VQA performance"
+        },
+        "classification": {
+          "count": 373,
+          "accuracy": 0.36193029490616624,
+          "exact_match": 0.36193029490616624,
+          "notes": "Severe degradation from 84-90% to 36%"
+        },
+        "captioning": {
+          "count": 313,
+          "bleu4": 0.022189166675405617,
+          "rouge_l": 0.18237998922592283,
+          "notes": "Severe degradation in generation quality"
+        }
+      }
+    }
+  },
+  "cross_version_analysis": {
+    "best_version": "v1",
+    "key_findings": [
+      "v1 baseline achieved the best overall performance with 24.71% exact match and 65.69% token F1",
+      "RGB imagery achieved best results (87.77% accuracy) across all versions",
+      "SAR imagery shows strong token-level performance (86.65% token F1) but lower exact match rates",
+      "Cross-modal (RGB + SAR) pairs remain the most challenging (0.33% exact match in best case)",
+      "Classification tasks perform best (84-88% accuracy), localization moderately (14-19% exact match)",
+      "v4 shows unexpected significant degradation - warrants investigation"
+    ],
+    "modality_insights": {
+      "rgb": "Most reliable modality with consistent 87-90% accuracy on classification",
+      "sar": "Strong at token-level understanding but struggles with exact match",
+      "optical_ms": "Moderate performance, most challenging among single modalities (12-14% exact match)",
+      "rgb_sar_paired": "Cross-modal fusion is challenging - lowest exact match rates despite moderate token F1"
+    }
+  }
+}

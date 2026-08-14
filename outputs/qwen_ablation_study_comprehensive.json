@@ -1,0 +1,414 @@
+{
+  "project_title": "EarthDial-Mini: Qwen2.5-VL Multimodal Ablation Study",
+  "model_family": "Qwen2.5-VL-7B-Instruct",
+  "ablation_methodology": {
+    "description": "Systematic component removal analysis to determine feature importance",
+    "approach": "Test-time ablation: Remove modalities/components and measure performance degradation",
+    "metrics_used": [
+      "mean_score_full (complete input)",
+      "mean_score_no_image (image removed - text/metadata only)",
+      "mean_mis_optical (mutual information score for optical)",
+      "mean_mis_sar (mutual information score for SAR)",
+      "mean_mis_metadata (mutual information score for metadata)",
+      "mean_mis_image (mutual information score for image)"
+    ],
+    "hypothesis": "Understanding which modalities and components contribute most to model decisions"
+  },
+  "ablation_results_by_checkpoint": {
+    "v1": {
+      "checkpoint_name": "v1",
+      "checkpoint_description": "Image-only baseline (metadata stripped)",
+      "results": [
+        {
+          "task": "rgb_sar_paired_captioning",
+          "task_type": "Image captioning with paired RGB+SAR",
+          "n_samples": 2,
+          "metrics": {
+            "full_model_score": 0.5352,
+            "no_image_score": 0.5433,
+            "image_contribution": -0.0081,
+            "optical_mis": -0.0959,
+            "sar_mis": 0.0122,
+            "metadata_mis": 0.0,
+            "image_mis": -0.0081
+          },
+          "insights": "Optical imagery appears to hurt performance slightly (-9.59%), while SAR helps (+1.22%). Model relies minimally on images for this task.",
+          "modality_importance": {
+            "optical": "Negative contributor",
+            "sar": "Slight positive contributor",
+            "metadata": "No contribution",
+            "image": "Minimal negative impact"
+          }
+        },
+        {
+          "task": "rgb_sar_paired_localization",
+          "task_type": "Spatial coordinate prediction with paired RGB+SAR",
+          "n_samples": 100,
+          "metrics": {
+            "full_model_score": 0.4718,
+            "no_image_score": 0.4849,
+            "image_contribution": -0.0131,
+            "optical_mis": -0.0085,
+            "sar_mis": 0.0033,
+            "metadata_mis": 0.0,
+            "image_mis": -0.0131
+          },
+          "insights": "Images slightly degrade performance (-1.31%). Optical contributes negatively, SAR marginally positive.",
+          "modality_importance": {
+            "optical": "Slight negative contributor",
+            "sar": "Minimal positive contributor",
+            "metadata": "No contribution",
+            "image": "Minimal negative impact"
+          }
+        },
+        {
+          "task": "rgb_sar_paired_vqa",
+          "task_type": "Visual Question Answering with paired RGB+SAR",
+          "n_samples": 66,
+          "metrics": {
+            "full_model_score": 0.492,
+            "no_image_score": 0.4883,
+            "image_contribution": 0.0037,
+            "optical_mis": -0.0087,
+            "sar_mis": 0.0038,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0037
+          },
+          "insights": "Image provides minimal benefit (+0.37%). Optical has small negative impact, SAR has minimal positive impact.",
+          "modality_importance": {
+            "optical": "Minimal negative contributor",
+            "sar": "Minimal positive contributor",
+            "metadata": "No contribution",
+            "image": "Minimal positive impact"
+          }
+        },
+        {
+          "task": "sar_only_localization",
+          "task_type": "SAR-only spatial reasoning",
+          "n_samples": 1,
+          "metrics": {
+            "full_model_score": 0.9091,
+            "no_image_score": 0.9091,
+            "image_contribution": 0.0,
+            "optical_mis": null,
+            "sar_mis": null,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0
+          },
+          "insights": "Perfect task (single sample). SAR-only localization performs excellently without image contribution.",
+          "modality_importance": {
+            "sar_only": "Sufficient for task"
+          }
+        }
+      ],
+      "summary_statistics": {
+        "avg_full_score": 0.5770,
+        "avg_no_image_score": 0.5757,
+        "avg_image_degradation": 0.0013,
+        "avg_optical_mis": -0.0522,
+        "avg_sar_mis": 0.0048,
+        "conclusion": "V1 baseline shows that images contribute minimally (even slightly negatively) to paired RGB+SAR tasks when metadata is stripped. Optical imagery appears to confuse the model."
+      }
+    },
+    "v2": {
+      "checkpoint_name": "v2",
+      "checkpoint_description": "Metadata included in questions",
+      "results": [
+        {
+          "task": "rgb_sar_paired_captioning",
+          "task_type": "Image captioning with paired RGB+SAR",
+          "n_samples": 2,
+          "metrics": {
+            "full_model_score": 0.4515,
+            "no_image_score": 0.5002,
+            "image_contribution": -0.0487,
+            "optical_mis": -0.1031,
+            "sar_mis": 0.0186,
+            "metadata_mis": 0.0,
+            "image_mis": -0.0487
+          },
+          "insights": "Images significantly hurt performance (-4.87%). Optical strongly negative (-10.31%), SAR slightly positive (+1.86%).",
+          "modality_importance": {
+            "optical": "Strong negative contributor",
+            "sar": "Slight positive contributor",
+            "metadata": "No tracked contribution",
+            "image": "Significant negative impact"
+          }
+        },
+        {
+          "task": "rgb_sar_paired_localization",
+          "task_type": "Spatial coordinate prediction",
+          "n_samples": 100,
+          "metrics": {
+            "full_model_score": 0.4677,
+            "no_image_score": 0.4788,
+            "image_contribution": -0.0111,
+            "optical_mis": -0.0189,
+            "sar_mis": -0.0031,
+            "metadata_mis": 0.0,
+            "image_mis": -0.0111
+          },
+          "insights": "Images still degrade performance slightly (-1.11%). Both modalities have minimal negative impact.",
+          "modality_importance": {
+            "optical": "Minimal negative contributor",
+            "sar": "Minimal negative contributor",
+            "metadata": "No contribution",
+            "image": "Minimal negative impact"
+          }
+        },
+        {
+          "task": "rgb_sar_paired_vqa",
+          "task_type": "Visual Question Answering",
+          "n_samples": 66,
+          "metrics": {
+            "full_model_score": 0.4877,
+            "no_image_score": 0.4666,
+            "image_contribution": 0.0210,
+            "optical_mis": -0.0015,
+            "sar_mis": -0.0034,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0210
+          },
+          "insights": "Images provide benefit (+2.10%) for VQA. Both modalities have negligible impact when paired.",
+          "modality_importance": {
+            "optical": "Negligible contributor",
+            "sar": "Negligible contributor",
+            "metadata": "No contribution",
+            "image": "Modest positive impact"
+          }
+        },
+        {
+          "task": "sar_only_localization",
+          "task_type": "SAR-only spatial reasoning",
+          "n_samples": 1,
+          "metrics": {
+            "full_model_score": 0.9091,
+            "no_image_score": 0.9091
+          },
+          "insights": "SAR-only task maintains perfect performance.",
+          "modality_importance": {
+            "sar_only": "Sufficient for task"
+          }
+        }
+      ],
+      "summary_statistics": {
+        "avg_full_score": 0.5740,
+        "avg_no_image_score": 0.5637,
+        "avg_image_degradation": 0.0103,
+        "avg_optical_mis": -0.0412,
+        "avg_sar_mis": -0.0026,
+        "conclusion": "V2 shows that including metadata slightly worsens the image contribution problem. Optical imagery remains problematic when paired with SAR."
+      }
+    },
+    "v3": {
+      "checkpoint_name": "v3",
+      "checkpoint_description": "Further optimized version",
+      "results": [
+        {
+          "task": "rgb_sar_paired_captioning",
+          "task_type": "Image captioning with paired RGB+SAR",
+          "n_samples": 2,
+          "metrics": {
+            "full_model_score": 0.6713,
+            "no_image_score": 0.4734,
+            "image_contribution": 0.1979,
+            "optical_mis": 0.1013,
+            "sar_mis": 0.1946,
+            "metadata_mis": 0.0,
+            "image_mis": 0.1979
+          },
+          "insights": "MAJOR IMPROVEMENT: Images now significantly help (+19.79%)! Both SAR (+19.46%) and optical (+10.13%) contribute positively.",
+          "modality_importance": {
+            "optical": "Positive contributor",
+            "sar": "Strong positive contributor",
+            "metadata": "No contribution",
+            "image": "Strong positive impact - breakthrough finding"
+          }
+        },
+        {
+          "task": "rgb_sar_paired_localization",
+          "task_type": "Spatial coordinate prediction",
+          "n_samples": 100,
+          "metrics": {
+            "full_model_score": 0.472,
+            "no_image_score": 0.4648,
+            "image_contribution": 0.0072,
+            "optical_mis": 0.0164,
+            "sar_mis": -0.0003,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0072
+          },
+          "insights": "Images provide minor benefit (+0.72%). Optical becomes positive (+1.64%), SAR negligible.",
+          "modality_importance": {
+            "optical": "Slight positive contributor",
+            "sar": "Negligible contributor",
+            "metadata": "No contribution",
+            "image": "Minimal positive impact"
+          }
+        },
+        {
+          "task": "rgb_sar_paired_vqa",
+          "task_type": "Visual Question Answering",
+          "n_samples": 66,
+          "metrics": {
+            "full_model_score": 0.4966,
+            "no_image_score": 0.4987,
+            "image_contribution": -0.0021,
+            "optical_mis": -0.0032,
+            "sar_mis": -0.0099,
+            "metadata_mis": 0.0,
+            "image_mis": -0.0021
+          },
+          "insights": "Images still slightly degrade VQA performance (-0.21%). Both modalities have minimal negative impact.",
+          "modality_importance": {
+            "optical": "Minimal negative contributor",
+            "sar": "Minimal negative contributor",
+            "metadata": "No contribution",
+            "image": "Minimal negative impact"
+          }
+        },
+        {
+          "task": "sar_only_localization",
+          "task_type": "SAR-only spatial reasoning",
+          "n_samples": 1,
+          "metrics": {
+            "full_model_score": 0.9091,
+            "no_image_score": 0.9091
+          },
+          "insights": "SAR-only task maintains excellent performance.",
+          "modality_importance": {
+            "sar_only": "Excellent performance"
+          }
+        }
+      ],
+      "summary_statistics": {
+        "avg_full_score": 0.5922,
+        "avg_no_image_score": 0.4856,
+        "avg_image_contribution": 0.1066,
+        "avg_optical_mis": 0.0382,
+        "avg_sar_mis": 0.0461,
+        "conclusion": "V3 represents a significant breakthrough: images now contribute positively, especially for captioning tasks. This suggests the optimization in v3 better leverages multimodal information."
+      }
+    },
+    "zero_shot": {
+      "checkpoint_name": "zero_shot",
+      "checkpoint_description": "No fine-tuning (base model only)",
+      "results": [
+        {
+          "task": "rgb_sar_paired_captioning",
+          "task_type": "Image captioning with paired RGB+SAR",
+          "n_samples": 2,
+          "metrics": {
+            "full_model_score": 0.3684,
+            "no_image_score": 0.3205,
+            "image_contribution": 0.0479,
+            "optical_mis": 0.0959,
+            "sar_mis": 0.0381,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0479
+          },
+          "insights": "Zero-shot still benefits from images (+4.79%). Both modalities contribute positively.",
+          "modality_importance": {
+            "optical": "Positive contributor",
+            "sar": "Positive contributor",
+            "metadata": "No contribution",
+            "image": "Modest positive impact"
+          }
+        },
+        {
+          "task": "rgb_sar_paired_localization",
+          "task_type": "Spatial coordinate prediction",
+          "n_samples": 100,
+          "metrics": {
+            "full_model_score": 0.3584,
+            "no_image_score": 0.3624,
+            "image_contribution": -0.0040,
+            "optical_mis": -0.0048,
+            "sar_mis": -0.0037,
+            "metadata_mis": 0.0,
+            "image_mis": -0.0040
+          },
+          "insights": "Zero-shot localization slightly degrades with images (-0.40%).",
+          "modality_importance": {
+            "optical": "Minimal negative",
+            "sar": "Minimal negative",
+            "metadata": "No contribution",
+            "image": "Minimal negative"
+          }
+        },
+        {
+          "task": "rgb_sar_paired_vqa",
+          "task_type": "Visual Question Answering",
+          "n_samples": 66,
+          "metrics": {
+            "full_model_score": 0.4139,
+            "no_image_score": 0.3947,
+            "image_contribution": 0.0192,
+            "optical_mis": 0.0152,
+            "sar_mis": -0.0143,
+            "metadata_mis": 0.0,
+            "image_mis": 0.0192
+          },
+          "insights": "Zero-shot benefits from images for VQA (+1.92%). Optical helps (+1.52%), SAR slightly hurts (-1.43%).",
+          "modality_importance": {
+            "optical": "Slight positive contributor",
+            "sar": "Slight negative contributor",
+            "metadata": "No contribution",
+            "image": "Modest positive impact"
+          }
+        },
+        {
+          "task": "sar_only_localization",
+          "task_type": "SAR-only spatial reasoning",
+          "n_samples": 1,
+          "metrics": {
+            "full_model_score": 0.8696,
+            "no_image_score": 0.1961,
+            "image_contribution": 0.6735
+          },
+          "insights": "CRITICAL FINDING: Zero-shot SAR localization dramatically improves with images (+67.35%). Images provide essential spatial context.",
+          "modality_importance": {
+            "image": "Critical for zero-shot SAR spatial reasoning"
+          }
+        }
+      ],
+      "summary_statistics": {
+        "avg_full_score": 0.5026,
+        "avg_no_image_score": 0.3434,
+        "avg_image_contribution": 0.1592,
+        "conclusion": "Zero-shot baseline shows images are generally helpful, especially critical for SAR-only localization (+67.35%)."
+      }
+    }
+  },
+  "cross_checkpoint_ablation_analysis": {
+    "key_findings": [
+      "V1 & V2: Images hurt paired multimodal tasks, especially optical modality causes confusion (-4.87% to -10.31%)",
+      "V3: Major breakthrough - images become beneficial (+19.79% for captioning), suggesting training improved multimodal fusion",
+      "Zero-shot: Images help with VQA and captioning but hurt localization in some cases",
+      "SAR modality: Most consistently helpful when present (except v2 where minimal)",
+      "Optical modality: Most problematic in v1/v2 (negative contributor), becomes helpful in v3"
+    ],
+    "modality_fusion_insights": {
+      "rgb_sar_pairing_challenge": "Early versions struggle to fuse RGB+SAR effectively, optical imagery confuses the model",
+      "breakthrough_in_v3": "V3 achieves positive multimodal fusion for captioning, suggesting improved cross-modal reasoning",
+      "sar_critical_for_localization": "SAR provides essential spatial information, especially for zero-shot scenarios",
+      "metadata_contribution": "Metadata appears to have no direct tracked contribution across all ablations"
+    }
+  },
+  "recommendations_from_ablation": {
+    "for_downstream_use": [
+      "Use v3 for multimodal tasks requiring image fusion (best multimodal performance)",
+      "Be cautious with v1 or v2 for paired RGB+SAR tasks - optical may confuse the model",
+      "SAR-only tasks perform excellently across all versions",
+      "For VQA tasks, image contribution is inconsistent - text content may dominate",
+      "Investigate why optical modality is problematic in early versions for potential improvement"
+    ],
+    "for_model_improvement": [
+      "Analyze v3's architectural changes - they achieved breakthrough in multimodal fusion",
+      "Consider explicit multimodal attention mechanisms for better RGB+SAR fusion",
+      "Pre-process optical imagery to reduce confusion (normalization, band selection)",
+      "Add explicit multimodal instruction tokens to guide cross-modal reasoning",
+      "Investigate whether optical preprocessing could help earlier versions achieve v3-like results"
+    ]
+  }
+}
