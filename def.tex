@@ -53,6 +53,10 @@
 \definecolor{softred}{RGB}{192,0,0}
 \definecolor{softgray}{RGB}{230,230,230}
 
+% Positive/negative MIS shortcuts
+\newcommand{\good}[1]{\textcolor{darkgreen}{+#1\%}}
+\newcommand{\bad}[1]{\textcolor{softred}{#1\%}}
+
 % Hyperref setup
 \hypersetup{
     colorlinks=true,
@@ -297,53 +301,42 @@ Task-level results reveal another important asymmetry. \textbf{Classification} i
   \label{fig:task-radar}
 \end{figure}
 
-\subsection{Zero-Shot Ablation Baseline}
-Before examining fine-tuned checkpoints, Table~\ref{tab:ablation-zero-shot} presents the zero-shot ablation baseline for both models on paired cross-modal tasks. These scores reflect the base models' inherent multimodal behavior \textit{before any fine-tuning}.
-
-\begin{table}[H]
-  \centering
-  \caption{\textbf{Zero-shot ablation baseline (no fine-tuning).} Both base models show images can help or hurt depending on the task. SAR-only localization critically depends on images (+67\%).}
-  \label{tab:ablation-zero-shot}
-  \begin{tabularx}{\columnwidth}{lcccc}
-    \toprule
-    \textbf{Task} & \textbf{Full} & \textbf{No Img} & \textbf{Opt.\ MIS} & \textbf{SAR MIS} \\
-    \midrule
-    \multicolumn{5}{l}{\textit{Qwen2.5-VL-7B (zero-shot)}} \\
-    Pair Cap. & 0.368 & 0.321 & +9.59\% & +3.81\% \\
-    Pair Loc. & 0.358 & 0.362 & -0.48\% & -0.37\% \\
-    Pair VQA & 0.414 & 0.395 & +1.52\% & -1.43\% \\
-    SAR-only & 0.870 & 0.196 & -- & -- \\
-    \midrule
-    \multicolumn{5}{l}{\textit{InternVL2-26B (zero-shot)}} \\
-    Pair Cap. & 0.358 & 0.537 & -22.31\% & +2.11\% \\
-    Pair Loc. & 0.358 & 0.362 & -0.48\% & -0.37\% \\
-    Pair VQA & 0.414 & 0.395 & +1.52\% & -1.43\% \\
-    SAR-only & 0.870 & 0.196 & -- & -- \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-Notably, Qwen's zero-shot optical MIS on paired captioning is \textbf{positive} (+9.59\%), suggesting the base model can use optical imagery. Fine-tuning in v1 and v2 then \textit{destroys} this ability before v3 recovers it. InternVL's base model, by contrast, already shows severe optical interference (-22.31\%) on captioning. Both models critically depend on images for SAR-only localization at zero-shot (+67\%).
-
 \subsection{Ablation Study: Qwen}
-The most consequential result in the paper comes from ablation on Qwen. Early checkpoints show that images, especially the optical component in paired RGB+SAR data, often hurt performance rather than help it.
+The most consequential result in the paper comes from ablation on Qwen. Table~\ref{tab:ablation-qwen-all} presents the complete ablation trajectory from zero-shot through v3, enabling direct comparison of multimodal behavior before and after each fine-tuning stage.
 
-In \textbf{Qwen v1}, paired captioning with full input scores 0.5352, while the no-image condition scores 0.5433, implying that images reduce performance by 0.81 points. Optical MIS is \textbf{-9.59\%}, while SAR MIS is \textbf{+1.22\%}. In \textbf{Qwen v2}, metadata-aware conditioning does not fix the problem; optical MIS on paired captioning becomes even more negative at \textbf{-10.31\%}.
-
-The pattern changes sharply in \textbf{Qwen v3}. On paired captioning, full-model score rises to \textbf{0.6713}, compared with \textbf{0.4734} in the no-image condition. Image contribution is therefore \textbf{+19.79\%}. More importantly, optical MIS becomes \textbf{+10.13\%}, and SAR MIS becomes \textbf{+19.46\%}. This is the clearest evidence in the study that targeted weighting can transform multimodal behavior from interference to cooperation.
+In the \textbf{zero-shot} baseline, optical MIS on paired captioning is already \textbf{positive} (+9.59\%), indicating the base model can use optical imagery. Fine-tuning then \textit{destroys} this: \textbf{Qwen v1} shows optical MIS of \textbf{-9.59\%}, and \textbf{Qwen v2} worsens it to \textbf{-10.31\%}. The pattern reverses sharply in \textbf{Qwen v3}: full-model score rises to \textbf{0.6713} compared with \textbf{0.4734} without images, optical MIS becomes \textbf{+10.13\%}, and SAR MIS reaches \textbf{+19.46\%}. This is the clearest evidence that targeted weighting can transform multimodal behavior from interference to cooperation.
 
 \begin{table}[H]
   \centering
-  \caption{\textbf{Ablation study for Qwen v3.} Weighted paired sampling yields the clearest multimodal improvement.}
-  \label{tab:ablation-qwen-v3}
-  \begin{tabularx}{\columnwidth}{lccccc}
+  \caption{\textbf{Qwen ablation across all checkpoints.} Zero-shot through v3 on paired captioning (Pair Cap., $n$=2), localization (Pair Loc., $n$=100), VQA ($n$=66), and SAR-only localization ($n$=1). Optical and SAR columns show modality-specific MIS.}
+  \label{tab:ablation-qwen-all}
+  \begin{tabularx}{\columnwidth}{llcccc}
     \toprule
-    \textbf{Task} & \textbf{N} & \textbf{Full} & \textbf{No Img} & \textbf{Optical} & \textbf{SAR} \\
+    \textbf{Ckpt} & \textbf{Task} & \textbf{Full} & \textbf{No Img} & \textbf{Opt.} & \textbf{SAR} \\
     \midrule
-    Pair Cap. & 2 & 0.6713 & 0.4734 & +10.13\% & +19.46\% \\
-    Pair Loc. & 100 & 0.4720 & 0.4648 & +1.64\% & -0.03\% \\
-    Pair VQA & 66 & 0.4966 & 0.4987 & -0.32\% & -0.99\% \\
-    SAR-only & 1 & 0.9091 & 0.9091 & -- & -- \\
+    \multirow{4}{*}{\rotatebox{90}{\scriptsize Zero-shot}}
+    & Pair Cap.  & .368 & .321 & \good{+9.59} & \good{+3.81} \\
+    & Pair Loc.  & .358 & .362 & \bad{-0.48} & \bad{-0.37} \\
+    & Pair VQA   & .414 & .395 & \good{+1.52} & \bad{-1.43} \\
+    & SAR-only   & .870 & .196 & -- & -- \\
+    \midrule
+    \multirow{4}{*}{\rotatebox{90}{\scriptsize V1}}
+    & Pair Cap.  & .535 & .543 & \bad{-9.59} & \good{+1.22} \\
+    & Pair Loc.  & .472 & .485 & \bad{-0.85} & \good{+0.33} \\
+    & Pair VQA   & .492 & .488 & \bad{-0.87} & \good{+0.38} \\
+    & SAR-only   & .909 & .909 & -- & -- \\
+    \midrule
+    \multirow{4}{*}{\rotatebox{90}{\scriptsize V2}}
+    & Pair Cap.  & .452 & .500 & \bad{-10.31} & \good{+1.86} \\
+    & Pair Loc.  & .468 & .479 & \bad{-1.89} & \bad{-0.31} \\
+    & Pair VQA   & .488 & .467 & \bad{-0.15} & \bad{-0.34} \\
+    & SAR-only   & .909 & .909 & -- & -- \\
+    \midrule
+    \multirow{4}{*}{\rotatebox{90}{\scriptsize V3}}
+    & Pair Cap.  & .671 & .473 & \good{+10.13} & \good{+19.46} \\
+    & Pair Loc.  & .472 & .465 & \good{+1.64} & \bad{-0.03} \\
+    & Pair VQA   & .497 & .499 & \bad{-0.32} & \bad{-0.99} \\
+    & SAR-only   & .909 & .909 & -- & -- \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -360,9 +353,44 @@ Figure~\ref{fig:ablation-optical} compares optical contribution on paired captio
 At the summary level, Qwen ablation suggests three things. First, image inputs are not automatically useful in multimodal remote sensing. Second, metadata alone is insufficient to solve cross-modal confusion. Third, oversampling scarce paired examples is a powerful intervention because it changes what the optimization process treats as important.
 
 \subsection{Ablation Study: InternVL}
-InternVL exhibits a different profile. It begins stronger on stable aggregate metrics, especially for SAR, but it does \textit{not} show the same multimodal breakthrough. In \textbf{InternVL v1}, optical MIS for paired captioning is \textbf{-13.71\%}, more negative than Qwen v1. In \textbf{InternVL v2}, the value improves to \textbf{-3.92\%}, but remains negative. In \textbf{InternVL v3}, the optical contribution for paired captioning remains negative at \textbf{-3.77\%}, while total image contribution rises only slightly to \textbf{+0.50\%}.
+Table~\ref{tab:ablation-internvl-all} presents the same zero-shot through v3 trajectory for InternVL. The contrast with Qwen is striking. InternVL's zero-shot baseline already shows \textbf{severe} optical interference on captioning (\bad{-22.31}), much worse than Qwen's positive zero-shot baseline. Across fine-tuning, optical MIS on captioning improves from \bad{-13.71} (v1) to \bad{-3.92} (v2) to \bad{-3.77} (v3) --- a gradual reduction but \textit{never} reaching positive territory.
 
-This is an important contrast. InternVL's larger parameter count clearly helps with baseline task competence, but it does not automatically produce stronger multimodal alignment. The model appears to use images more conservatively, without ever reaching the clear positive cross-modal synergy observed in Qwen v3. Moreover, InternVL v3 shows an unexpected decline on SAR-only localization ablation, dropping to \textbf{0.8182} from \textbf{1.0} in v1 and v2 when images are present. This suggests that later optimization may have introduced interference rather than improving fusion robustness.
+\begin{table}[H]
+  \centering
+  \caption{\textbf{InternVL ablation across all checkpoints.} Same structure as Table~\ref{tab:ablation-qwen-all}. Optical contribution remains negative throughout --- no sign reversal occurs.}
+  \label{tab:ablation-internvl-all}
+  \begin{tabularx}{\columnwidth}{llcccc}
+    \toprule
+    \textbf{Ckpt} & \textbf{Task} & \textbf{Full} & \textbf{No Img} & \textbf{Opt.} & \textbf{SAR} \\
+    \midrule
+    \multirow{4}{*}{\rotatebox{90}{\scriptsize Zero-shot}}
+    & Pair Cap.  & .358 & .537 & \bad{-22.31} & \good{+2.11} \\
+    & Pair Loc.  & .358 & .362 & \bad{-0.48} & \bad{-0.37} \\
+    & Pair VQA   & .414 & .395 & \good{+1.52} & \bad{-1.43} \\
+    & SAR-only   & .870 & .196 & -- & -- \\
+    \midrule
+    \multirow{4}{*}{\rotatebox{90}{\scriptsize V1}}
+    & Pair Cap.  & .442 & .547 & \bad{-13.71} & 0.00 \\
+    & Pair Loc.  & .490 & .479 & \good{+0.56} & \bad{-0.30} \\
+    & Pair VQA   & .527 & .528 & \good{+0.23} & \good{+1.09} \\
+    & SAR-only   & 1.00 & .952 & -- & -- \\
+    \midrule
+    \multirow{4}{*}{\rotatebox{90}{\scriptsize V2}}
+    & Pair Cap.  & .509 & .559 & \bad{-3.92} & 0.00 \\
+    & Pair Loc.  & .494 & .478 & \bad{-0.30} & \good{+0.38} \\
+    & Pair VQA   & .539 & .528 & \bad{-0.51} & \good{+0.13} \\
+    & SAR-only   & 1.00 & 1.00 & -- & -- \\
+    \midrule
+    \multirow{4}{*}{\rotatebox{90}{\scriptsize V3}}
+    & Pair Cap.  & .555 & .550 & \bad{-3.77} & 0.00 \\
+    & Pair Loc.  & .484 & .477 & \bad{-0.70} & \good{+0.57} \\
+    & Pair VQA   & .539 & .527 & \bad{-1.23} & \good{+0.44} \\
+    & SAR-only   & .818 & .909 & -- & -- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+InternVL's larger parameter count clearly helps with baseline task competence, but it does not produce stronger multimodal alignment. The model uses images conservatively, never reaching the clear positive cross-modal synergy observed in Qwen v3. Moreover, InternVL v3 shows an unexpected decline on SAR-only localization, dropping from \textbf{1.0} in v1/v2 to \textbf{0.818}, suggesting later optimization introduced interference rather than improving fusion.
 
 \subsection{SAR-Only Localization}
 One consistent strength across both families is SAR-only localization. Qwen remains at \textbf{0.9091} exact match across v1--v3 in the SAR-only ablation. InternVL reaches \textbf{1.0} in both v1 and v2 before regressing in v3.
