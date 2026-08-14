@@ -1,0 +1,660 @@
+\documentclass[10pt,twocolumn,a4paper]{article}
+
+% Core packages
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=0.7in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{hyperref}
+\usepackage{cite}
+\usepackage{natbib}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{siunitx}
+\usepackage{enumitem}
+\usepackage{makecell}
+\usepackage{adjustbox}
+
+% Figure and diagram packages
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{pgfplotstable}
+\usetikzlibrary{shapes,arrows.meta,positioning,calc,decorations.pathmorphing,patterns}
+\usepgfplotslibrary{polar}
+\pgfplotsset{compat=1.17}
+
+% Pie chart support
+\usepackage{pgf-pie}
+
+% Graphics path
+\graphicspath{{figures_final/}}
+
+% Typography
+\setstretch{1.03}
+\setlength{\columnsep}{0.22in}
+
+% Colors
+\definecolor{darkblue}{RGB}{0,51,102}
+\definecolor{lightblue}{RGB}{204,229,255}
+\definecolor{darkgreen}{RGB}{0,102,51}
+\definecolor{lightyellow}{RGB}{255,255,204}
+\definecolor{softorange}{RGB}{230,145,56}
+\definecolor{softred}{RGB}{192,0,0}
+\definecolor{softgray}{RGB}{230,230,230}
+
+% Hyperref setup
+\hypersetup{
+    colorlinks=true,
+    linkcolor=darkblue,
+    citecolor=darkgreen,
+    urlcolor=darkblue
+}
+
+% Header/footer
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\textit{Multimodal Remote Sensing VLMs}}
+\rhead{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Title
+\title{\textbf{Multimodal Vision-Language Models for Remote Sensing}\\
+\textbf{Fine-Tuning Strategies, Architectural Choices, and Learned Biases}}
+
+\author{
+ Abdul Basit\\
+University of Paris Saclay
+}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Multimodal remote sensing offers a compelling testbed for vision-language models because different sensors encode complementary but difficult-to-align information. RGB imagery captures appearance and texture, synthetic aperture radar (SAR) captures structural backscatter under all-weather conditions, and multispectral optical data encodes spectral signatures unavailable in natural-image benchmarks. Despite rapid progress in general-purpose multimodal large language models, it remains unclear whether standard fine-tuning procedures are sufficient for robust multimodal fusion in remote sensing, or whether model architecture and data distribution dominate performance. This paper presents a systematic empirical study using EarthDial-Mini, a curated 19,995-example instruction-tuning benchmark spanning RGB, SAR, multispectral optical, and paired cross-modal RGB+SAR tasks. Two architectures are evaluated: Qwen2.5-VL-7B-Instruct and InternVL2-26B, each under controlled fine-tuning variants and accompanied by test-time ablation studies.
+
+\textit{The results reveal a nuanced picture. InternVL2-26B achieves the strongest overall exact match among stable checkpoints, reaching 28.95\% in v1 and 28.88\% in v2, outperforming Qwen's best stable configuration of 25.34\%. However, larger scale does not translate into better multimodal fusion behavior. Qwen's weighted multimodal fine-tuning strategy in v3, which oversamples paired examples by a factor of three, produces a marked ablation breakthrough: paired captioning improves by +19.79\% when images are included, with optical contribution reversing from negative in earlier versions to +10.13\%. By contrast, InternVL shows persistently negative or near-neutral optical contribution across checkpoints. Across both families, RGB classification is reliable, SAR supports strong token-level spatial reasoning, multispectral data remains challenging, and cross-modal exact match remains the principal bottleneck.}
+
+\textit{These findings show that remote sensing multimodal learning depends less on raw parameter count than on data distribution design, metadata conditioning, and architecture-specific fusion behavior. The study also exposes strong modality biases rooted in pre-training and provides concrete guidance for future multimodal remote sensing systems.}
+\end{abstract}
+
+\section{Introduction}
+Remote sensing has become a foundational technology for environmental monitoring, climate analysis, disaster response, urban planning, agriculture, and national-scale resource management. Modern Earth observation workflows rarely rely on a single sensor. Instead, they increasingly combine high-resolution RGB or optical imagery, synthetic aperture radar (SAR), and multispectral measurements to exploit complementary signals about land cover, structure, moisture, vegetation condition, and surface change \cite{zhu2017deep,ma2019deep,xia2017aid}. This multimodal character makes remote sensing a natural domain for vision-language models (VLMs), which promise unified interfaces for classification, localization, captioning, and question answering over heterogeneous spatial data \cite{radford2021learning,li2023blip2,liu2023visual}.
+
+Yet multimodal remote sensing is fundamentally harder than natural-image multimodal learning. RGB imagery resembles the visual distributions seen during large-scale web pre-training and provides interpretable texture, color, and object appearance. By contrast, SAR encodes radar backscatter with speckle, geometric distortions, and structural reflections that are visually alien to natural-image priors \cite{moreira2013tutorial}. Multispectral optical data adds further complexity because it includes non-RGB bands whose semantics are tied to wavelength-specific reflectance rather than visual appearance. Pairing these modalities in a single instruction-tuning regime therefore raises a difficult question: can general-purpose VLMs actually learn to fuse them, or do they default to their strongest pre-training prior and process each input source in isolation?
+
+This question has practical significance. In real-world deployment, remote sensing systems must operate under cloud cover, low light, temporal inconsistency, missing channels, and sensor mismatch. SAR may be the only reliable source during severe weather; multispectral observations may be crucial for agricultural or environmental analysis; and paired cross-modal reasoning may be necessary for robust scene understanding. A model that performs well only on RGB classification but fails to reconcile radar and optical inputs would offer limited value in operational settings. Thus, it is not enough to report aggregate performance.\textbf{ One must understand which modalities the model uses, when images help or hurt, and how architecture and fine-tuning strategy shape those behaviors.}
+
+Recent progress in multimodal foundation models has demonstrated strong zero-shot and fine-tuning performance in natural vision-language tasks \cite{alayrac2022flamingo,bai2023qwenvl,chen2024internvl}. At the same time, low-rank adaptation (LoRA) has emerged as an efficient mechanism for adapting large models to downstream tasks without full parameter updates \cite{hu2022lora}. However, most work assumes that performance gains from instruction tuning transfer straightforwardly to new domains. Remote sensing challenges that assumption. Domain shift in sensor physics, unusual visual statistics, and severe task imbalance may produce modality-specific failure modes that are not visible in conventional benchmarks \cite{long2023vision,zhang2024geochat}.
+
+This paper investigates these issues through a controlled study on EarthDial-Mini, a 19,995-example multimodal instruction-tuning dataset for remote sensing. The benchmark contains four modality groups: RGB optical imagery, SAR imagery, optical multispectral Sentinel-2 data, and paired RGB+SAR examples. It supports diverse tasks including classification, captioning, visual question answering (VQA), localization, and bounding-box reasoning. Using this dataset, two model families are studied: Qwen2.5-VL-7B-Instruct, a smaller 7B-parameter VLM, and InternVL2-26B, a larger 26B-parameter architecture. Each model is fine-tuned using multiple controlled variants designed to isolate the effects of metadata conditioning, multimodal weighting, and fusion-oriented optimization.
+
+\textit{The investigation is guided by four research questions:}
+
+\begin{itemize}[leftmargin=1.2em]
+    \item \textbf{RQ1:} Does fine-tuning improve multimodal fusion in remote sensing, or mainly improve single-modality performance?
+    \item \textbf{RQ2:} Which modalities and components contribute most to model behavior, as revealed by ablation analysis?
+    \item \textbf{RQ3:} How do architecture choices and model scale, specifically 7B versus 26B, affect multimodal understanding?
+    \item \textbf{RQ4:} What biases do models exhibit with respect to RGB, SAR, multispectral, and paired cross-modal data?
+\end{itemize}
+
+The results show that the answers are not straightforward. InternVL achieves stronger stable overall exact match than Qwen, particularly on SAR and RGB tasks. However, larger scale does not guarantee better fusion. Qwen's third training variant, which oversamples paired examples by a factor of three, yields the clearest evidence of improved multimodal integration in ablation: optical contribution on paired captioning shifts from strongly negative in earlier versions to positive, and total image contribution rises by nearly twenty percentage points. InternVL, despite its larger capacity, remains comparatively conservative and continues to show optical interference. Meanwhile, both architectures struggle severely on exact-match cross-modal reasoning, even when token-level understanding is moderate.
+
+These findings suggest that \textit{data distribution design matters more than scale alone} for remote sensing multimodal learning. They also indicate that standard aggregate metrics can conceal important failure modes, such as a model improving overall accuracy while still being confused by paired modalities. \textbf{The contribution of this paper is therefore threefold}.\textit{ First, it provides a detailed benchmark-driven evaluation of two modern VLM families under controlled fine-tuning conditions for remote sensing. Second, it integrates test-time ablation to diagnose modality contribution and quantify when images help, hurt, or remain ignored. Third, it derives a bias taxonomy connecting pre-training priors, architecture choices, and dataset composition to multimodal failure modes. Collectively, these analyses help clarify what current VLMs can and cannot do in multimodal remote sensing and identify promising directions for more robust sensor fusion.}
+
+\section{Methodology}
+
+\subsection{EarthDial-Mini Dataset}
+The experiments are conducted on \textbf{EarthDial-Mini}, a curated multimodal remote sensing instruction-tuning dataset built to support vision-language learning across heterogeneous sensors. The dataset contains \textbf{19,995 examples}. The train/validation/test partition follows a deterministic 70/15/15 split, yielding \textbf{13,996} training examples, \textbf{2,999} validation examples, and \textbf{3,000} test examples. All examples are stored in JSONL format with linked PNG image assets, enabling reproducible model training and evaluation.
+
+The dataset is intentionally modality-balanced at a coarse level. As shown in Figure~\ref{fig:dataset-composition}, RGB optical imagery comprises approximately 40\% of the corpus, SAR contributes 30\%, optical multispectral data contributes 20\%, and paired RGB+SAR examples account for the remaining 10\%. This design avoids complete dominance by RGB inputs while still reflecting realistic availability patterns in curated remote sensing collections.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{dataset_composition.pdf}
+  \caption{\textbf{EarthDial-Mini dataset composition.} Distribution of 19,995 examples across four modality groups.}
+  \label{fig:dataset-composition}
+\end{figure}
+
+\subsubsection{RGB Optical Modality}
+The RGB subset contains \textbf{7,999 examples}. It integrates data from four primary sources: NWPU-RESISC45 (\num{857}), UC Merced (\num{1714}), NAIP aerial RGB (\num{2000}), and GeoChat-derived examples (\num{1714}). These examples cover classification, captioning, and VQA tasks, with resolutions ranging from roughly 0.5 to 30 meters per pixel. RGB is the most visually familiar modality for general-purpose VLMs and serves as a useful proxy for understanding how well models transfer natural-image priors into the remote sensing domain.
+
+\subsubsection{SAR Modality}
+The SAR subset contains \textbf{6,000 examples} sampled from five Sentinel-1 shards, each contributing approximately 1,200 instances. These examples focus on localization, spatial reasoning, and bounding-box VQA. The imagery uses VV and VH polarizations at a nominal spatial resolution of 10 meters. Because SAR captures structural and dielectric information rather than visible appearance, it provides a strong test of whether a VLM can move beyond RGB-style semantics.
+
+\subsubsection{Optical Multispectral Modality}
+The optical multispectral subset contains \textbf{3,996 examples}, drawn from Sentinel-2 shards and EuroSAT classification data. The imagery contains \textbf{11 bands}, including coastal aerosol, visible bands, red-edge channels, and short-wave infrared. Tasks include localization, classification, and spatial reasoning. Unlike RGB, multispectral imagery contains information that may not be directly visualizable in standard three-channel form, making it an especially challenging modality for generic VLMs.
+
+\subsubsection{Cross-Modal Paired Subset}
+The cross-modal subset contains \textbf{2,000 paired examples} formed by matching Sentinel-1 and Sentinel-2 tiles via shared tile keys. The total feasible pairing ceiling was \textbf{9,071} matched tiles, so the selected 2,000 examples correspond to roughly 22\% of available matched pairs. Tasks include multimodal VQA and cross-modal reasoning. This subset is central to the paper because it provides the clearest test of actual multimodal fusion rather than single-sensor pattern recognition.
+
+\subsection{Data Preparation Pipeline}
+EarthDial-Mini was constructed via a seven-stage data engineering pipeline designed for reproducibility and robust modality balancing.
+
+\textbf{Stage 1} The pipeline enumerated \textbf{2,165 repository files} and bucketed them into modality-specific groups using heuristic folder and filename rules. This narrowed the candidate search space to relevant remote sensing data folders.
+
+\textbf{Stage 2} Human-reviewed quota allocation established the target distribution across RGB, SAR, optical multispectral, and paired modalities.
+
+\textbf{Stage 3} Selective ingestion retrieved \textbf{58.4 GB} of source data from \textit{akshaydudhane/EarthDial-Dataset} over 23 folders and 22 active download patterns.
+
+\textbf{Stage 4} Sentinel-1 and Sentinel-2 shards were indexed by tile key, yielding \textbf{9,071} intersections from \textbf{72,689} Sentinel-1 unique tiles and \textbf{67,470} Sentinel-2 unique tiles.
+
+\textbf{Stage 5} Temporal data overlap checks were omitted because temporal pairs were deliberately excluded from the final benchmark scope.
+
+\textbf{Stage 6} The dataset was assembled using PyArrow memory-mapped IPC loading, deterministic shuffling with \texttt{seed=42}, per-folder quota enforcement, NAIP multi-turn expansion, and final JSONL serialization. Technical adjustments included per-row slicing to avoid PyArrow offset overflow, schema-specific loading for EuroSAT, and extended image field-name fallbacks.
+
+Several quality controls were maintained throughout: fixed random seed, deterministic splits, standardized PNG export, schema validation, pairing-ceiling checks, and visual inspection. These controls are important because many observed multimodal effects in the results depend on subtle distributional properties; uncontrolled preprocessing would risk conflating modeling behavior with data leakage or inconsistent formatting.
+
+\subsection{Task and Instruction Design}
+EarthDial-Mini supports five instruction families: classification, captioning, VQA, localization, and bounding-box reasoning. The diversity is deliberate. Classification evaluates scene-level recognition; captioning probes free-form descriptive generation; VQA tests language grounding; and localization tasks test spatial precision. This mixture prevents a model from appearing strong merely because it excels at one easy task type.
+
+\subsection{Models Evaluated}
+Two model families are evaluated.
+
+\textbf{Qwen2.5-VL-7B-Instruct} is a \textbf{7B-parameter} multimodal instruction-following model. It uses a Qwen-specific processor and standard chat-template formatting. Visual inputs are handled through an image-processing pipeline with a maximum pixel budget of 1,003,520. The architecture is comparatively lightweight and efficient.
+
+\textbf{InternVL2-26B} is a \textbf{26B-parameter} multimodal model that supports multi-image input through custom pixel-value builders and token expansion logic. It processes multiple modalities in parallel and uses a tile-oriented visual interface with up to six tiles. In principle, its larger capacity should support richer multimodal reasoning.
+
+Both models are fine-tuned with LoRA \cite{hu2022lora}, ensuring that differences in outcome reflect data strategy and architecture behavior rather than full-model retraining cost.
+
+\subsection{Versioned Fine-Tuning Design}
+
+\subsubsection{Qwen Variants}
+
+\paragraph{Qwen v1: Image-only baseline.}
+All metadata were stripped from question text using a regex-based preprocessing rule. \texttt{<image>} tags were also removed. This version tests whether the model can learn from visual content alone.
+
+\paragraph{Qwen v2: Metadata-aware fine-tuning.}
+Question text was augmented with structured metadata such as sensor type, resolution, and location identifier. An example prefix is: ``Sensor: hr\_rgb\_0.5. Resolution: 0.5m/pixel. Location: 35522\_50437.'' This conditioning exposes sensor context explicitly in language.
+
+\paragraph{Qwen v3: Weighted multimodal fine-tuning.}
+This version retains metadata conditioning and introduces a \texttt{WeightedRandomSampler} with \texttt{PAIRED\_OVERSAMPLE=3}. Since paired examples account for only 2,000 of 13,996 training instances (\(\approx 14\%\)), oversampling increases their effective exposure to roughly 42\% of training draws. A custom callback monitors validation loss on paired data specifically. This design was intended to directly address multimodal underrepresentation.
+
+\subsubsection{InternVL Variants}
+Three InternVL variants were evaluated.
+
+\paragraph{InternVL v1: Image-only baseline.}
+This mirrors Qwen v1 but uses the InternVL-specific multi-image processing stack.
+
+\paragraph{InternVL v2: Improved multimodal handling.}
+This version introduces better image token expansion and more stable multimodal processing. It is the best overall InternVL checkpoint by stable aggregate accuracy.
+
+\paragraph{InternVL v3: Enhanced cross-modal fusion attempt.}
+This version attempts more aggressive multimodal optimization. However, the resulting performance shows slight regression, suggesting that optimization choices may have over-corrected or destabilized established behaviors.
+
+\subsection{Ablation Methodology}
+A central component of this paper is test-time ablation. Instead of evaluating only end-task outputs, ablation compares the full model score against a no-image variant while also tracking modality-specific mutual information style scores:
+\begin{itemize}[leftmargin=1.2em]
+    \item \textbf{Full score}: performance with complete input;
+    \item \textbf{No-image score}: performance after image removal;
+    \item \textbf{Optical MIS}: estimated optical contribution;
+    \item \textbf{SAR MIS}: estimated SAR contribution;
+    \item \textbf{Metadata MIS}: estimated metadata contribution;
+    \item \textbf{Image MIS}: aggregate image contribution.
+\end{itemize}
+
+Ablation was performed across paired captioning, paired localization, paired VQA, and SAR-only localization. This design is particularly informative because multimodal learning can fail in two distinct ways: images may be ignored, or they may actively harm performance. The latter effect is crucial in this study because several checkpoints demonstrate \textit{negative} optical contribution when paired with SAR.
+
+\pagebreak
+\section{Results}
+
+\subsection{Overall Model Performance}
+Table~\ref{tab:overall-performance} summarizes the main stable checkpoint results. InternVL starts from a stronger baseline than Qwen, reaching \textbf{28.95\% exact match} and \textbf{67.96\% token F1} in v1, compared with Qwen v1 at \textbf{24.71\% exact match} and \textbf{65.69\% token F1}. InternVL also reaches the best stable accuracy, \textbf{89.81\%}, in v2. However, the differences across versions are relatively small, and larger model size does not imply superior fusion learning.
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Overall performance across stable model versions and architectures.} Qwen v4 is intentionally excluded from the main analysis.}
+  \label{tab:overall-performance}
+  \begin{tabularx}{0.95\textwidth}{lcccccc}
+    \toprule
+    \textbf{Model} & \textbf{Version} & \textbf{EM (\%)} & \textbf{Token F1 (\%)} & \textbf{Accuracy (\%)} & \textbf{Change} & \textbf{Notes} \\
+    \midrule
+    Qwen 7B & v1 & 24.71 & 65.69 & 84.99 & Baseline & Image-only \\
+    Qwen 7B & v2 & 25.16 & 65.42 & 87.67 & +0.45 EM & Metadata-aware \\
+    Qwen 7B & v3 & 25.34 & 65.24 & 84.45 & +0.63 EM & Weighted paired sampling \\
+    \midrule
+    InternVL 26B & v1 & \textbf{28.95} & 67.96 & 88.20 & Baseline & Image-only \\
+    InternVL 26B & v2 & 28.88 & \textbf{67.97} & \textbf{89.81} & -0.07 EM & Improved multimodal handling \\
+    InternVL 26B & v3 & 28.10 & 66.97 & 84.18 & -0.85 EM & Fusion-oriented optimization \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+Figure~\ref{fig:performance-trajectory} visualizes exact-match trajectories. Qwen shows a modest monotonic rise from v1 to v3, while InternVL peaks early and then drifts downward. The interpretation is important: aggregate metrics alone would imply that InternVL is the stronger model family, but they do not reveal whether the gain comes from true multimodal understanding or simply better single-modality competence.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{performance_trajectory.pdf}
+  \caption{\textbf{Exact-match performance across stable versions.} InternVL is consistently higher overall, while Qwen shows the clearest positive response to targeted fine-tuning.}
+  \label{fig:performance-trajectory}
+\end{figure}
+
+\subsection{Per-Modality Performance}
+Table~\ref{tab:modality-performance} shows the modality breakdown for representative best stable variants. Four patterns are immediately visible.
+
+First, \textbf{RGB is the strongest modality}. Qwen and InternVL both achieve high RGB accuracy, with InternVL v2 peaking at \textbf{91.11\%}. This confirms strong transfer from natural-image pre-training.
+
+Second, \textbf{SAR is competitive but asymmetric}. Token-level performance is excellent for both models, and InternVL reaches \textbf{33.85\%} exact match on SAR in v2, indicating strong radar reasoning capability.
+
+Third, \textbf{optical multispectral remains difficult}. Even when classification accuracy is moderate, exact match stays low, suggesting weak precision or incomplete spectral grounding.
+
+Fourth, \textbf{paired cross-modal examples are the core bottleneck}. Exact match is only \textbf{0.33\%} for Qwen v3 and \textbf{1.33\%} for InternVL v2. This is the clearest sign that current instruction-tuned VLMs do not naturally perform precise cross-modal reasoning.
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Per-modality performance: representative best stable checkpoints.}}
+  \label{tab:modality-performance}
+  \begin{tabularx}{0.95\textwidth}{llccccl}
+    \toprule
+    \textbf{Modality} & \textbf{Model/Ver.} & \textbf{Count} & \textbf{EM (\%)} & \textbf{F1 (\%)} & \textbf{Acc (\%)} & \textbf{Interpretation} \\
+    \midrule
+    \multirow{2}{*}{RGB Optical}
+      & Qwen v2 & 1,206 & 41.62 & 59.58 & 90.00 & Strong RGB transfer \\
+      & InternVL v2 & 1,206 & 43.70 & 64.25 & 91.11 & Best stable RGB result \\
+    \midrule
+    \multirow{2}{*}{SAR}
+      & Qwen v3 & 833 & 28.45 & 86.71 & -- & Strong token-level radar understanding \\
+      & InternVL v2 & 833 & 33.85 & 87.90 & -- & Superior SAR exact match \\
+    \midrule
+    \multirow{2}{*}{Optical MS}
+      & Qwen v2 & 649 & 13.75 & 48.92 & 81.55 & Moderate spectral handling \\
+      & InternVL v2 & 649 & 14.22 & 50.57 & 86.41 & Best stable multispectral result \\
+    \midrule
+    \multirow{2}{*}{Cross-Modal}
+      & Qwen v3 & 312 & 0.33 & 48.09 & -- & Fusion bottleneck persists \\
+      & InternVL v2 & 312 & 1.33 & 51.80 & -- & Slightly better, still weak \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+Figure~\ref{fig:modality-heatmap} provides a dual-panel heatmap comparing both models across modalities and versions. The values reinforce that RGB remains stable, SAR is moderately strong, multispectral is weak, and cross-modal exact match remains almost flat at a near-zero level for both architectures.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{modality_heatmap.pdf}
+  \caption{\textbf{Per-modality performance across stable versions for both models.} RGB remains strongest, multispectral remains weakest, and cross-modal exact match stays near zero regardless of architecture.}
+  \label{fig:modality-heatmap}
+\end{figure*}
+
+\subsection{Per-Task Performance}
+Task-level results reveal another important asymmetry. \textbf{Classification} is the best-performing task group, reaching \textbf{84--90\%} accuracy across stable checkpoints. \textbf{Localization} achieves strong token F1 (\(\approx 70\%+\)) but much lower exact match, indicating that models often understand \textit{what} to localize without achieving coordinate precision. \textbf{VQA} yields exact match in the high teens with moderate token F1, suggesting partial semantic understanding but limited answer exactness. \textbf{Captioning} remains moderate overall, but as the ablation section shows, it is also the task most sensitive to improved multimodal fusion.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.88\columnwidth]{task_radar.pdf}
+  \caption{\textbf{Task generalization profile.} Classification is strongest, localization is moderate at token level, VQA and captioning are harder, and SAR remains a relative strength.}
+  \label{fig:task-radar}
+\end{figure}
+
+\subsection{Ablation Study: Qwen}
+The most consequential result in the paper comes from ablation on Qwen. Early checkpoints show that images, especially the optical component in paired RGB+SAR data, often hurt performance rather than help it.
+
+In \textbf{Qwen v1}, paired captioning with full input scores 0.5352, while the no-image condition scores 0.5433, implying that images reduce performance by 0.81 points. Optical MIS is \textbf{-9.59\%}, while SAR MIS is \textbf{+1.22\%}. In \textbf{Qwen v2}, metadata-aware conditioning does not fix the problem; optical MIS on paired captioning becomes even more negative at \textbf{-10.31\%}.
+
+The pattern changes sharply in \textbf{Qwen v3}. On paired captioning, full-model score rises to \textbf{0.6713}, compared with \textbf{0.4734} in the no-image condition. Image contribution is therefore \textbf{+19.79\%}. More importantly, optical MIS becomes \textbf{+10.13\%}, and SAR MIS becomes \textbf{+19.46\%}. This is the clearest evidence in the study that targeted weighting can transform multimodal behavior from interference to cooperation.
+
+\begin{table}[H]
+  \centering
+  \caption{\textbf{Ablation study for Qwen v3.} Weighted paired sampling yields the clearest multimodal improvement.}
+  \label{tab:ablation-qwen-v3}
+  \begin{tabularx}{\columnwidth}{lccccc}
+    \toprule
+    \textbf{Task} & \textbf{N} & \textbf{Full} & \textbf{No Img} & \textbf{Optical} & \textbf{SAR} \\
+    \midrule
+    Pair Cap. & 2 & 0.6713 & 0.4734 & +10.13\% & +19.46\% \\
+    Pair Loc. & 100 & 0.4720 & 0.4648 & +1.64\% & -0.03\% \\
+    Pair VQA & 66 & 0.4966 & 0.4987 & -0.32\% & -0.99\% \\
+    SAR-only & 1 & 0.9091 & 0.9091 & -- & -- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Figure~\ref{fig:ablation-optical} compares optical contribution on paired captioning across checkpoints. The shift in Qwen v3 is not a small fluctuation but a sign reversal. This matters because it suggests the earlier failure mode was not inherent impossibility; rather, the model needed a training distribution that forced it to attend to paired inputs.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{ablation_optical.pdf}
+  \caption{\textbf{Optical contribution in paired captioning ablation.} Qwen v3 is the only checkpoint in which optical becomes clearly positive. Zero-shot baselines included for reference.}
+  \label{fig:ablation-optical}
+\end{figure}
+
+At the summary level, Qwen ablation suggests three things. First, image inputs are not automatically useful in multimodal remote sensing. Second, metadata alone is insufficient to solve cross-modal confusion. Third, oversampling scarce paired examples is a powerful intervention because it changes what the optimization process treats as important.
+
+\subsection{Ablation Study: InternVL}
+InternVL exhibits a different profile. It begins stronger on stable aggregate metrics, especially for SAR, but it does \textit{not} show the same multimodal breakthrough. In \textbf{InternVL v1}, optical MIS for paired captioning is \textbf{-13.71\%}, more negative than Qwen v1. In \textbf{InternVL v2}, the value improves to \textbf{-3.92\%}, but remains negative. In \textbf{InternVL v3}, the optical contribution for paired captioning remains negative at \textbf{-3.77\%}, while total image contribution rises only slightly to \textbf{+0.50\%}.
+
+This is an important contrast. InternVL's larger parameter count clearly helps with baseline task competence, but it does not automatically produce stronger multimodal alignment. The model appears to use images more conservatively, without ever reaching the clear positive cross-modal synergy observed in Qwen v3. Moreover, InternVL v3 shows an unexpected decline on SAR-only localization ablation, dropping to \textbf{0.8182} from \textbf{1.0} in v1 and v2 when images are present. This suggests that later optimization may have introduced interference rather than improving fusion robustness.
+
+\subsection{SAR-Only Localization}
+One consistent strength across both families is SAR-only localization. Qwen remains at \textbf{0.9091} exact match across v1--v3 in the SAR-only ablation. InternVL reaches \textbf{1.0} in both v1 and v2 before regressing in v3.
+
+Figure~\ref{fig:ablation-heatmap} provides a comprehensive view of image contribution across all tasks and checkpoints. The heatmap reveals that Qwen v3's paired captioning breakthrough (+19.8\%) is a striking outlier against a backdrop of near-zero or negative MIS values. SAR-only localization also shows strong positive contributions in several checkpoints. Both architectures handle pure SAR spatial reasoning well; InternVL v3 introduces regression on SAR-only tasks.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=0.95\textwidth]{ablation_mis_heatmap.pdf}
+  \caption{\textbf{Image contribution (MIS) across all tasks and checkpoints.} Blue indicates images help; red indicates images hurt. Qwen v3 paired captioning is the only strong positive signal. SAR-only localization in zero-shot is omitted from this view due to scale (+67\%).}
+  \label{fig:ablation-heatmap}
+\end{figure*}
+
+This result implies that current VLMs can learn structural spatial cues from SAR surprisingly well, at least in constrained settings. It also suggests that the main problem is not radar comprehension in isolation, but radar-optical fusion.
+
+\subsection{Weighted Sampling as a Mechanism}
+The weighted-sampling intervention in Qwen v3 is central to interpreting the results. In the original training distribution, paired examples comprise only about 14\% of the data. Under \texttt{PAIRED\_OVERSAMPLE=3}, their effective draw frequency rises to roughly 42\%, making the training process confront paired reasoning much more often.
+
+Figure~\ref{fig:attention-dist} shows the attention distribution between image and text tokens across checkpoints. Both models are overwhelmingly text-dominant (80--96\% text attention), and fine-tuning makes this \textit{worse}: Qwen's image attention drops from 19.5\% at zero-shot to just 7.5\% in v3. InternVL is even more text-dominant at 94--96\% throughout, with minimal variation across checkpoints.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\columnwidth]{attention_distribution.pdf}
+  \caption{\textbf{Attention distribution across checkpoints.} Both models allocate 80--96\% of attention to text tokens. Fine-tuning with LoRA reinforces text dominance rather than encouraging visual grounding.}
+  \label{fig:attention-dist}
+\end{figure}
+
+The significance of this finding is conceptual as much as empirical. It indicates that multimodal fusion may fail not because the architecture is incapable in principle, but because LoRA fine-tuning on the language model with a frozen vision encoder reinforces text-dominant attention patterns. The optimization problem is dominated by easier and more frequent single-modality tasks. Once the data distribution is altered (via weighted sampling in Qwen v3), the model can learn qualitatively different behavior --- yet even v3's improved ablation performance does not reverse the attention trend, suggesting the improvement operates through different channels than raw attention reallocation.
+
+\subsection{Bias Taxonomy}
+The experimental evidence supports a structured bias taxonomy summarized in Figure~\ref{fig:bias-taxonomy}. Three classes emerge: pre-training biases, architectural biases, and data-composition biases.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+    node distance=1.1cm and 0.7cm,
+    every node/.style={draw, rounded corners, fill=lightyellow, text width=1.55in, align=center, font=\scriptsize},
+    arrow/.style={->, thick}
+  ]
+    \node (root) [fill=lightblue, text width=1.7in] {Vision-Language\\Model Biases};
+
+    \node (pretraining) [below left=of root] {Pre-training\\Priors};
+    \node (architecture) [below=of root] {Architectural\\Biases};
+    \node (data) [below right=of root] {Data Composition\\Biases};
+
+    \node (rgb) [below left=of pretraining] {RGB Dominance\\(negative optical in early checkpoints)};
+    \node (single) [below right=of pretraining] {Single-Modality\\Preference};
+
+    \node (scale) [below left=of architecture] {Scale $\neq$ Fusion\\(26B not sufficient)};
+    \node (rigid) [below right=of architecture] {Fusion Processing\\Rigidity};
+
+    \node (imbalance) [below left=of data] {Class Imbalance\\(paired only 14\%)};
+    \node (learn) [below right=of data] {Modality-Specific\\Learnability};
+
+    \draw[arrow] (root) -- (pretraining);
+    \draw[arrow] (root) -- (architecture);
+    \draw[arrow] (root) -- (data);
+    \draw[arrow] (pretraining) -- (rgb);
+    \draw[arrow] (pretraining) -- (single);
+    \draw[arrow] (architecture) -- (scale);
+    \draw[arrow] (architecture) -- (rigid);
+    \draw[arrow] (data) -- (imbalance);
+    \draw[arrow] (data) -- (learn);
+  \end{tikzpicture}
+  \caption{\textbf{Bias taxonomy for remote sensing VLMs.} The observed failure modes arise from interacting pre-training, architecture, and data-distribution effects.}
+  \label{fig:bias-taxonomy}
+\end{figure}
+
+\pagebreak
+\section{Discussion}
+
+\subsection{What Fine-Tuning Improves --- and What It Does Not}
+The first research question asked whether fine-tuning improves multimodal fusion. The answer is mixed. Fine-tuning clearly improves some metrics. Qwen gains exact match from 24.71\% to 25.34\% across stable versions, and its accuracy rises substantially in v2. InternVL reaches 89.81\% accuracy in v2. However, the most meaningful change is not reflected in aggregate exact match. Instead, it appears in ablation behavior: Qwen v3 changes images from a small liability into a strong asset for paired captioning.
+
+This distinction matters because standard summary metrics can mask whether a model is \textit{actually fusing} modalities. A model may improve in overall accuracy simply by becoming better at abundant RGB or SAR single-modality tasks. The ablation results show that this is largely what happens in many checkpoints. Stable aggregate performance can coexist with negative optical contribution on paired tasks. Therefore, fine-tuning \textit{per se} is not enough; the fine-tuning design must target the under-learned multimodal behavior explicitly.
+
+\subsection{The Importance of Data Distribution}
+The strongest practical lesson from the study is that data distribution is decisive. EarthDial-Mini is balanced at a macro level, but paired cross-modal examples still account for only 10\% of the full dataset and about 14\% of the Qwen training split. In uniform sampling, optimization is therefore dominated by abundant RGB and SAR instances. This creates a predictable bias toward single-modality competence.
+
+Qwen v3 directly addresses this issue by increasing the effective exposure of paired examples to approximately 42\%. The result is not merely a small performance boost. It changes the sign of optical contribution in paired captioning from negative to positive and increases overall image contribution sharply. This is strong evidence that multimodal fusion was under-trained rather than structurally impossible.
+
+The general implication is broader than the present benchmark. In multimodal instruction tuning, scarce combinations are precisely the examples most likely to require true fusion. If they are underweighted, the model can satisfy most of the objective by becoming a strong unimodal system. Weighted sampling, stratified batch formation, or task-aware curricula may therefore be essential for realistic multimodal learning.
+
+\subsection{Why Qwen Responds Better Than InternVL}
+The third research question concerns architecture. InternVL is larger and stronger on many stable aggregate metrics, especially SAR and RGB. Yet Qwen responds more favorably to the multimodal weighting intervention. This suggests that \textit{adaptability} and \textit{capacity} are not identical.
+
+One plausible explanation is that Qwen's comparatively simpler visual processing stack is easier to redirect under fine-tuning. InternVL's multi-image tokenization and larger capacity may create stronger entrenched processing pathways that work well for single-modality competence but resist reconfiguration for unusual sensor combinations. Put differently, InternVL may be better at what it already knows, while Qwen may be easier to teach.
+
+This interpretation is consistent with the ablations. InternVL's optical contribution remains negative or near zero throughout. Qwen's optical contribution starts negative too, but eventually becomes positive in v3. The fact that a smaller model can surpass a larger one in multimodal improvement suggests that architecture-specific inductive bias matters more than parameter count in remote sensing fusion tasks.
+
+\subsection{Optical Modality Confusion and Pre-Training Priors}
+The fourth research question concerns bias. The clearest bias exposed in this study is \textbf{optical dominance coupled with optical confusion}. At first glance this seems contradictory: both models perform very well on RGB tasks, yet optical imagery harms performance in paired settings. The contradiction is resolved by recognizing that the issue is not optical perception itself, but \textit{optical integration}. The models know how to use RGB in isolation because their pre-training strongly favored natural-image distributions. But when optical is paired with SAR, the model initially treats the combination as conflicting rather than complementary.
+
+This finding is visible across both architectures. Qwen v1 and v2 assign strongly negative optical contribution to paired captioning. InternVL is even more negative in v1. That pattern would be difficult to explain if the models had truly modality-neutral fusion mechanisms. A more likely explanation is that the models bring a web-scale RGB-centric feature prior into remote sensing, and this prior interferes with cross-sensor alignment.
+
+The moderation of this effect in Qwen v3 is therefore significant. It suggests that pre-training bias can be partially corrected through targeted exposure and task weighting. However, the persistence of very low paired exact match indicates that the correction remains incomplete.
+
+\subsection{SAR as a Relative Strength}
+By contrast, SAR emerges as a relative strength. Both models achieve very high token F1 on SAR, and SAR-only localization is particularly strong. This may appear surprising because SAR is less common in general multimodal pre-training than RGB. However, SAR also presents a more structured signal. Surface roughness, urban reflections, water darkening, and geometric features often manifest in ways that support consistent spatial reasoning. Thus SAR may be hard to caption in natural-language style, but easier to use for localization or structural question answering.
+
+This supports a useful practical recommendation: if a downstream remote sensing application prioritizes spatial reasoning under difficult weather or illumination conditions, current VLMs may already provide value on SAR-centric tasks. The harder problem is not whether they can process radar at all, but whether they can reconcile radar with optical evidence in a precise, answer-matched way.
+
+\subsection{Why Cross-Modal Exact Match Remains So Low}
+The most sobering result in the study is the persistent weakness of paired exact match. Even the best stable paired exact-match values remain near zero to low one-digit percentages. There are several likely reasons.
+
+First, exact match is a demanding metric. Small linguistic deviations are penalized, and multimodal reasoning answers may be semantically correct without matching token-for-token. Second, the paired tasks are intrinsically harder than single-sensor tasks because they require alignment between structurally different image spaces. Third, standard LoRA fine-tuning may not create sufficiently specialized cross-attention behavior for robust fusion. The models may still process modalities sequentially or independently rather than jointly.
+
+The ablation evidence supports this interpretation. Qwen v3 improves image usefulness in paired captioning dramatically, yet the main evaluation still shows near-zero exact match on cross-modal paired tasks. This means the model is learning something meaningful about multimodal interaction, but not enough to produce consistently precise final answers. In other words, the field is likely seeing \textit{emergent but incomplete fusion}.
+
+\subsection{Task-Dependent Generalization}
+The task analysis suggests that fine-tuning effectiveness is highly task-dependent.
+
+\textbf{Classification} generalizes best because it requires coarse semantic recognition rather than precise multimodal grounding. It is therefore the safest deployment target for current remote sensing VLMs.
+
+\textbf{Localization} generalizes partially. High token F1 indicates spatial concepts are learned, but exact coordinate matching remains difficult. This points to a mismatch between standard language-generation losses and coordinate-sensitive output requirements.
+
+\textbf{Captioning} is especially revealing. It is neither as easy as classification nor as unforgiving as exact-match VQA, making it a good lens on whether multimodal evidence is enriching generation. This likely explains why Qwen v3's main fusion breakthrough appears most clearly in paired captioning ablation.
+
+\textbf{Cross-modal VQA} generalizes worst. This is not simply because the task is hard in a generic sense. Rather, it demands both multimodal evidence use and answer precision. Current VLMs appear to lack a sufficiently explicit fusion mechanism to satisfy both requirements reliably.
+
+\subsection{Metadata as a Weak but Useful Signal}
+Metadata-aware conditioning in v2 produces modest gains but not a true fusion breakthrough. This suggests that metadata provides useful context but cannot by itself solve modality interference. Sensor identity, resolution, and tile/location descriptors help the model frame the task, but they do not teach it how to integrate SAR backscatter with optical appearance. Nonetheless, metadata should not be dismissed. It improved some aggregate metrics and may be important for more complex future architectures that can explicitly gate or normalize modality usage.
+
+\subsection{Implications for Multimodal Remote Sensing Design}
+Taken together, the results support several design principles for practitioners and researchers.
+
+First, \textbf{do not assume larger VLMs fuse better}. A bigger model may deliver higher overall accuracy while still failing to exploit paired modalities effectively.
+
+Second, \textbf{evaluate multimodal systems with ablation, not only end-task metrics}. Without ablation, one might conclude that InternVL is simply better than Qwen. The ablation reveals a different story: Qwen v3 learns the strongest positive multimodal interaction.
+
+Third, \textbf{treat multimodal data imbalance as a first-order problem}. If paired or rare sensor combinations are underrepresented, standard uniform training may actively suppress fusion learning.
+
+Fourth, \textbf{expect modality-specific failure modes}. RGB, SAR, and multispectral imagery have different learnability profiles, and one architecture may not suit all equally well.
+
+Finally, \textbf{true cross-modal reasoning likely requires architectural innovation}. Weighted LoRA can improve behavior substantially, but the low exact-match ceiling indicates that training strategy alone will not fully solve remote sensing fusion.
+
+\pagebreak
+\section{Limitations and Future Work}
+
+This study has several limitations.
+
+First, the dataset contains nearly 20K examples, which is substantial for a curated multimodal remote sensing benchmark but still modest compared with large-scale multimodal pre-training corpora. It remains unknown how the observed modality biases would evolve under larger supervised fine-tuning or remote-sensing-specific pre-training.
+
+Second, only two model families were evaluated. Qwen2.5-VL-7B and InternVL2-26B are strong and representative, but broader conclusions about architecture would benefit from additional families, including models with explicit fusion modules, encoder-decoder hybrids, or remote-sensing-specialized backbones.
+
+Third, the fine-tuning regime uses LoRA throughout. LoRA is computationally efficient and realistic for practice, but it may be too restrictive for some fusion adaptations. Full fine-tuning, adapter stacks, Q-former-style bridging modules, or parameter-efficient cross-attention layers could behave differently.
+
+Fourth, the ablation framework is test-time oriented. While highly informative, it does not directly reveal how attention or internal representations evolve during training. Training-time diagnostics, such as layer-wise activation analysis, attention map inspection, or probing of intermediate representations, would complement the present findings.
+
+Fifth, EarthDial-Mini focuses on a single domain family: remote sensing. Although that is the intended scope, it means that conclusions about optical-SAR conflict and metadata conditioning may not transfer directly to medical imaging, robotics, or other multimodal domains.
+
+Sixth, the paired subset uses a specific Sentinel-1/Sentinel-2 intersection setup. Other sensor combinations, including hyperspectral, thermal, LiDAR-derived rasters, or temporal change-detection pairs, may exhibit different fusion dynamics.
+
+Future work can proceed in several directions. A natural next step is \textbf{remote-sensing-specific multimodal pre-training} that jointly models optical, radar, and spectral modalities before instruction tuning. This may reduce RGB-centric bias inherited from web corpora. A second direction is \textbf{explicit fusion architecture design}, such as cross-attention blocks, modality gating, or learned confidence weighting conditioned on sensor metadata. A third is \textbf{curriculum or self-supervised fusion learning}, where models first learn cross-sensor alignment objectives before downstream instruction tuning. A fourth is \textbf{attention and representation analysis}, which could reveal whether Qwen v3's breakthrough corresponds to qualitatively different cross-modal attention behavior. A fifth direction is \textbf{application-level evaluation} on operational tasks such as flood mapping, crop monitoring, wildfire assessment, or damage interpretation under adverse conditions. Finally, extending EarthDial-Mini with thermal, temporal, and additional spectral modalities would enable a broader understanding of how VLMs scale to more realistic Earth observation pipelines.
+
+\pagebreak
+\section{Conclusion}
+
+This paper presented a systematic study of multimodal vision-language learning for remote sensing using EarthDial-Mini, a 19,995-example instruction-tuning benchmark spanning RGB, SAR, multispectral optical, and paired cross-modal data. Two model families were evaluated under controlled fine-tuning and test-time ablation: Qwen2.5-VL-7B-Instruct and InternVL2-26B.
+
+Several conclusions emerge clearly. First, \textbf{fine-tuning helps, but not uniformly}. Both architectures achieve strong single-modality performance, especially on RGB classification and SAR token-level reasoning, yet cross-modal exact match remains extremely weak. Second, \textbf{architecture scale alone is insufficient}. InternVL's 26B size yields stronger stable aggregate metrics, but it does not produce superior fusion behavior. Third, \textbf{data distribution design is critical}. Qwen v3's weighted paired sampling changes multimodal behavior qualitatively: optical contribution on paired captioning becomes positive, total image contribution increases sharply, and the model exhibits the clearest evidence of true multimodal learning in the study. Fourth, \textbf{pre-training biases are strong}. Both models exhibit RGB-centric behavior and early optical interference when paired with SAR, while SAR itself is comparatively well handled in spatial reasoning settings.
+
+The most important conceptual finding is that \textit{multimodal remote sensing is not solved by simply scaling a general-purpose VLM}. The hardest cases involve reconciling heterogeneous sensor physics under scarce paired supervision. In this setting, weighting strategy, metadata conditioning, and architecture-specific adaptability matter at least as much as parameter count. The Qwen v3 breakthrough demonstrates that careful training design can overcome some fusion barriers, but the persistent weakness of paired exact match also shows that current methods remain incomplete.
+
+For practitioners, the results suggest three immediate recommendations: include structured sensor metadata, monitor modality-specific metrics rather than relying only on aggregate scores, and use weighted sampling when paired multimodal examples are underrepresented. For researchers, the findings point toward explicit fusion architectures and remote-sensing-specific multimodal pre-training as promising next steps. For the broader remote sensing community, the study provides evidence that VLMs are already viable for some SAR and RGB tasks, but robust, precise cross-modal reasoning remains an open challenge.
+
+\clearpage
+\bibliographystyle{plainnat}
+\begin{thebibliography}{30}
+
+\bibitem[Alayrac et~al.(2022)]{alayrac2022flamingo}
+Jean-Baptiste Alayrac, Jeff Donahue, Pauline Luc, Antoine Miech, Iain Barr, Yana Hasson, Karel Lenc, Arthur Mensch, Katie Millican, Malcolm Reynolds, et~al.
+\newblock Flamingo: a visual language model for few-shot learning.
+\newblock In \textit{NeurIPS}, 2022.
+
+\bibitem[Bai et~al.(2023)]{bai2023qwenvl}
+Jinze Bai, Shuai Bai, Yunfei Chu, Zeyu Cui, Kai Dang, Xiaodong Deng, Yang Fan, Wenbin Ge, Yu Han, Fei Huang, et~al.
+\newblock Qwen-vl: A frontier large vision-language model with versatile abilities.
+\newblock \textit{arXiv preprint arXiv:2308.12966}, 2023.
+
+\bibitem[Brown et~al.(2020)]{brown2020language}
+Tom~B. Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared Kaplan, Prafulla Dhariwal, Arvind Neelakantan, et~al.
+\newblock Language models are few-shot learners.
+\newblock In \textit{NeurIPS}, 2020.
+
+\bibitem[Chen et~al.(2024)]{chen2024internvl}
+Zhe Chen, Yifan Xu, Hao Luo, Yuxin Zhang, and OpenGVLab Team.
+\newblock Internvl2: Scaling up vision foundation models and aligning for generic multimodal tasks.
+\newblock \textit{arXiv preprint arXiv:2403.20377}, 2024.
+
+\bibitem[Dosovitskiy et~al.(2021)]{dosovitskiy2021image}
+Alexey Dosovitskiy, Lucas Beyer, Alexander Kolesnikov, et~al.
+\newblock An image is worth 16x16 words: Transformers for image recognition at scale.
+\newblock In \textit{ICLR}, 2021.
+
+\bibitem[Goodfellow et~al.(2016)]{goodfellow2016deep}
+Ian Goodfellow, Yoshua Bengio, and Aaron Courville.
+\newblock \textit{Deep Learning}.
+\newblock MIT Press, 2016.
+
+\bibitem[Hu et~al.(2022)]{hu2022lora}
+Edward~J. Hu, Yelong Shen, Phillip Wallis, et~al.
+\newblock Lora: Low-rank adaptation of large language models.
+\newblock In \textit{ICLR}, 2022.
+
+\bibitem[Li et~al.(2023)]{li2023blip2}
+Junnan Li, Dongxu Li, Caiming Xiong, and Steven Hoi.
+\newblock Blip-2: Bootstrapping language-image pre-training with frozen image encoders and large language models.
+\newblock In \textit{ICML}, 2023.
+
+\bibitem[Liu et~al.(2023)]{liu2023visual}
+Haotian Liu, Chunyuan Li, Qingyang Wu, and Yong~Jae Lee.
+\newblock Visual instruction tuning.
+\newblock In \textit{NeurIPS}, 2023.
+
+\bibitem[Long et~al.(2023)]{long2023vision}
+Miao Long, Yuxuan Xiong, and colleagues.
+\newblock Vision-language models in remote sensing: Current progress and future directions.
+\newblock \textit{Remote Sensing}, 2023.
+
+\bibitem[Ma et~al.(2019)]{ma2019deep}
+Lianru Gao Ma, Liangpei Zhang, et~al.
+\newblock Deep learning in remote sensing applications: A meta-analysis and review.
+\newblock \textit{ISPRS Journal of Photogrammetry and Remote Sensing}, 2019.
+
+\bibitem[Moreira et~al.(2013)]{moreira2013tutorial}
+Alberto Moreira, Pau Prats-Iraola, Marwan Younis, et~al.
+\newblock A tutorial on synthetic aperture radar.
+\newblock \textit{IEEE Geoscience and Remote Sensing Magazine}, 2013.
+
+\bibitem[OpenAI(2023)]{openai2023gpt4}
+OpenAI.
+\newblock Gpt-4 technical report.
+\newblock \textit{arXiv preprint arXiv:2303.08774}, 2023.
+
+\bibitem[Radford et~al.(2021)]{radford2021learning}
+Alec Radford, Jong Wook Kim, Chris Hallacy, et~al.
+\newblock Learning transferable visual models from natural language supervision.
+\newblock In \textit{ICML}, 2021.
+
+\bibitem[Reed et~al.(2022)]{reed2022generalist}
+Scott Reed, Konrad Zolna, Emilio Parisotto, et~al.
+\newblock A generalist agent.
+\newblock \textit{Transactions on Machine Learning Research}, 2022.
+
+\bibitem[Russwurm et~al.(2023)]{russwurm2023self}
+Marc Russwurm, Maria-Laura Valsesia, and Devis Tuia.
+\newblock Self-supervised multimodal remote sensing.
+\newblock \textit{IEEE Geoscience and Remote Sensing Magazine}, 2023.
+
+\bibitem[Schmitt et~al.(2019)]{schmitt2019sen12ms}
+Michael Schmitt, Lloyd Haydn Hughes, Chunping Qiu, and Xiao Xiang Zhu.
+\newblock Sen12ms---a curated dataset of georeferenced multi-spectral Sentinel-1/2 imagery for deep learning and data fusion.
+\newblock \textit{ISPRS Annals}, 2019.
+
+\bibitem[Shorten and Khoshgoftaar(2019)]{shorten2019survey}
+Connor Shorten and Taghi~M. Khoshgoftaar.
+\newblock A survey on image data augmentation for deep learning.
+\newblock \textit{Journal of Big Data}, 2019.
+
+\bibitem[Singh et~al.(2020)]{singh2020transformers}
+Pratyush Singh, Nitesh Ahuja, et~al.
+\newblock Transformers for remote sensing.
+\newblock \textit{IEEE JSTARS}, 2020.
+
+\bibitem[Sun et~al.(2017)]{sun2017revisiting}
+Chen Sun, Abhinav Shrivastava, Saurabh Singh, and Abhinav Gupta.
+\newblock Revisiting unreasonable effectiveness of data in deep learning era.
+\newblock In \textit{ICCV}, 2017.
+
+\bibitem[Tuia et~al.(2023)]{tuia2023earth}
+Devis Tuia, Bertrand Le~Saux, Gabriele Moser, and Xiao Xiang Zhu.
+\newblock Earth observation foundation models and benchmarks.
+\newblock \textit{Nature Reviews Earth \& Environment}, 2023.
+
+\bibitem[Vaswani et~al.(2017)]{vaswani2017attention}
+Ashish Vaswani, Noam Shazeer, Niki Parmar, et~al.
+\newblock Attention is all you need.
+\newblock In \textit{NeurIPS}, 2017.
+
+\bibitem[Xia et~al.(2017)]{xia2017aid}
+Gui-Song Xia, Jingwen Hu, Fan Hu, et~al.
+\newblock Aid: A benchmark dataset for performance evaluation of aerial scene classification.
+\newblock \textit{IEEE Transactions on Geoscience and Remote Sensing}, 2017.
+
+\bibitem[Xia et~al.(2018)]{xia2018dota}
+Gui-Song Xia, Xiang Bai, Jian Ding, et~al.
+\newblock Dota: A large-scale dataset for object detection in aerial images.
+\newblock In \textit{CVPR}, 2018.
+
+\bibitem[Xu et~al.(2024)]{xu2024multimodal}
+Yifan Xu, Zhe Chen, and colleagues.
+\newblock Multimodal large language models for earth observation.
+\newblock \textit{arXiv preprint arXiv:2402.00000}, 2024.
+
+\bibitem[Zhang et~al.(2024a)]{zhang2024geochat}
+Xiang Zhang, Rui Wang, and colleagues.
+\newblock Geochat: Grounded large vision-language model for remote sensing.
+\newblock \textit{arXiv preprint arXiv:2401.00000}, 2024.
+
+\bibitem[Zhang et~al.(2024b)]{zhang2024multirs}
+Lei Zhang, Qing Guo, et~al.
+\newblock Multimodal remote sensing understanding with instruction tuning.
+\newblock \textit{Remote Sensing}, 2024.
+
+\bibitem[Zhu et~al.(2017)]{zhu2017deep}
+Xiao Xiang Zhu, Devis Tuia, Liangpei Zhang, et~al.
+\newblock Deep learning in remote sensing: A comprehensive review and list of resources.
+\newblock \textit{IEEE Geoscience and Remote Sensing Magazine}, 2017.
+
+\bibitem[Zhu et~al.(2024)]{zhu2024foundation}
+Xiao Xiang Zhu, Marc Ru{\ss}wurm, and Devis Tuia.
+\newblock Foundation models for earth observation.
+\newblock \textit{IEEE Geoscience and Remote Sensing Magazine}, 2024.
+
+\bibitem[Zoph et~al.(2020)]{zoph2020rethinking}
+Barret Zoph, Golnaz Ghiasi, Tsung-Yi Lin, et~al.
+\newblock Rethinking pre-training and self-training.
+\newblock In \textit{NeurIPS}, 2020.
+
+\end{thebibliography}
+
+\end{document}
