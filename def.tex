@@ -369,36 +369,37 @@ The experimental evidence supports a structured bias taxonomy summarized in Figu
 
 \begin{figure}[H]
   \centering
+  \resizebox{\columnwidth}{!}{%
   \begin{tikzpicture}[
-    node distance=1.1cm and 0.7cm,
-    every node/.style={draw, rounded corners, fill=lightyellow, text width=1.55in, align=center, font=\scriptsize},
-    arrow/.style={->, thick}
+    every node/.style={draw, rounded corners, align=center, font=\scriptsize, inner sep=3pt},
+    cat/.style={fill=lightyellow, text width=0.85in},
+    leaf/.style={fill=softgray, text width=0.85in},
+    arrow/.style={->, thick, >=stealth}
   ]
-    \node (root) [fill=lightblue, text width=1.7in] {Vision-Language\\Model Biases};
+    \node[fill=lightblue, text width=1.1in, font=\scriptsize\bfseries] (root) at (0,0) {VLM Biases};
 
-    \node (pretraining) [below left=of root] {Pre-training\\Priors};
-    \node (architecture) [below=of root] {Architectural\\Biases};
-    \node (data) [below right=of root] {Data Composition\\Biases};
+    \node[cat] (pt) at (-2.6,-1.2) {Pre-training\\Priors};
+    \node[cat] (ar) at (0,-1.2) {Architectural\\Biases};
+    \node[cat] (dc) at (2.6,-1.2) {Data Composition\\Biases};
 
-    \node (rgb) [below left=of pretraining] {RGB Dominance\\(negative optical in early checkpoints)};
-    \node (single) [below right=of pretraining] {Single-Modality\\Preference};
+    \node[leaf] (rgb) at (-3.4,-2.6) {RGB\\Dominance};
+    \node[leaf] (single) at (-1.8,-2.6) {Single-Modality\\Preference};
+    \node[leaf] (scale) at (-0.7,-2.6) {Scale $\neq$\\Fusion};
+    \node[leaf] (rigid) at (0.7,-2.6) {Fusion\\Rigidity};
+    \node[leaf] (imbal) at (1.8,-2.6) {Class\\Imbalance};
+    \node[leaf] (learn) at (3.4,-2.6) {Modality\\Learnability};
 
-    \node (scale) [below left=of architecture] {Scale $\neq$ Fusion\\(26B not sufficient)};
-    \node (rigid) [below right=of architecture] {Fusion Processing\\Rigidity};
-
-    \node (imbalance) [below left=of data] {Class Imbalance\\(paired only 14\%)};
-    \node (learn) [below right=of data] {Modality-Specific\\Learnability};
-
-    \draw[arrow] (root) -- (pretraining);
-    \draw[arrow] (root) -- (architecture);
-    \draw[arrow] (root) -- (data);
-    \draw[arrow] (pretraining) -- (rgb);
-    \draw[arrow] (pretraining) -- (single);
-    \draw[arrow] (architecture) -- (scale);
-    \draw[arrow] (architecture) -- (rigid);
-    \draw[arrow] (data) -- (imbalance);
-    \draw[arrow] (data) -- (learn);
-  \end{tikzpicture}
+    \draw[arrow] (root) -- (pt);
+    \draw[arrow] (root) -- (ar);
+    \draw[arrow] (root) -- (dc);
+    \draw[arrow] (pt) -- (rgb);
+    \draw[arrow] (pt) -- (single);
+    \draw[arrow] (ar) -- (scale);
+    \draw[arrow] (ar) -- (rigid);
+    \draw[arrow] (dc) -- (imbal);
+    \draw[arrow] (dc) -- (learn);
+  \end{tikzpicture}%
+  }
   \caption{\textbf{Bias taxonomy for remote sensing VLMs.} The observed failure modes arise from interacting pre-training, architecture, and data-distribution effects.}
   \label{fig:bias-taxonomy}
 \end{figure}
