@@ -108,7 +108,7 @@ def fig_performance_trajectory():
 
     fig, ax = plt.subplots(figsize=(COL_WIDTH, COL_WIDTH * 0.65))
     ax.plot(versions, q_em, "o-", color=QWEN_COLOR, label="Qwen2.5-VL-7B", zorder=3)
-    ax.plot(versions, i_em, "s-", color=INTERNVL_COLOR, label="InternVL2-26B", zorder=3)
+    ax.plot(versions, i_em, "s-", color=INTERNVL_COLOR, label="InternVL3.5-8B", zorder=3)
 
     for x, yq, yi in zip(versions, q_em, i_em):
         ax.annotate(f"{yq:.1f}", (x, yq), textcoords="offset points",
@@ -149,7 +149,7 @@ def fig_modality_heatmap():
 
     for ax, data, title, cmap in [
         (ax1, q_data, "Qwen2.5-VL-7B", "Blues"),
-        (ax2, i_data, "InternVL2-26B", "Oranges"),
+        (ax2, i_data, "InternVL3.5-8B", "Oranges"),
     ]:
         im = ax.imshow(data, cmap=cmap, aspect="auto", vmin=0, vmax=100)
         ax.set_xticks(range(len(versions)))
@@ -240,7 +240,7 @@ def fig_ablation_optical():
 
     bars_q = ax.bar(x - width / 2, q_vals, width, label="Qwen2.5-VL-7B",
                      color=QWEN_COLOR, edgecolor="white", linewidth=0.3, zorder=3)
-    bars_i = ax.bar(x + width / 2, i_vals, width, label="InternVL2-26B",
+    bars_i = ax.bar(x + width / 2, i_vals, width, label="InternVL3.5-8B",
                      color=INTERNVL_COLOR, edgecolor="white", linewidth=0.3, zorder=3)
 
     for bars in [bars_q, bars_i]:
@@ -301,7 +301,7 @@ def fig_ablation_mis_heatmap():
 
     for ax, data, title in [
         (ax1, q_data, "Qwen2.5-VL-7B"),
-        (ax2, i_data, "InternVL2-26B"),
+        (ax2, i_data, "InternVL3.5-8B"),
     ]:
         im = ax.imshow(data, cmap="RdBu", aspect="auto", vmin=-vmax, vmax=vmax)
         ax.set_xticks(range(len(checkpoints)))
