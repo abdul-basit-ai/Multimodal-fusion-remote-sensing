@@ -297,6 +297,34 @@ Task-level results reveal another important asymmetry. \textbf{Classification} i
   \label{fig:task-radar}
 \end{figure}
 
+\subsection{Zero-Shot Ablation Baseline}
+Before examining fine-tuned checkpoints, Table~\ref{tab:ablation-zero-shot} presents the zero-shot ablation baseline for both models on paired cross-modal tasks. These scores reflect the base models' inherent multimodal behavior \textit{before any fine-tuning}.
+
+\begin{table}[H]
+  \centering
+  \caption{\textbf{Zero-shot ablation baseline (no fine-tuning).} Both base models show images can help or hurt depending on the task. SAR-only localization critically depends on images (+67\%).}
+  \label{tab:ablation-zero-shot}
+  \begin{tabularx}{\columnwidth}{lcccc}
+    \toprule
+    \textbf{Task} & \textbf{Full} & \textbf{No Img} & \textbf{Opt.\ MIS} & \textbf{SAR MIS} \\
+    \midrule
+    \multicolumn{5}{l}{\textit{Qwen2.5-VL-7B (zero-shot)}} \\
+    Pair Cap. & 0.368 & 0.321 & +9.59\% & +3.81\% \\
+    Pair Loc. & 0.358 & 0.362 & -0.48\% & -0.37\% \\
+    Pair VQA & 0.414 & 0.395 & +1.52\% & -1.43\% \\
+    SAR-only & 0.870 & 0.196 & -- & -- \\
+    \midrule
+    \multicolumn{5}{l}{\textit{InternVL2-26B (zero-shot)}} \\
+    Pair Cap. & 0.358 & 0.537 & -22.31\% & +2.11\% \\
+    Pair Loc. & 0.358 & 0.362 & -0.48\% & -0.37\% \\
+    Pair VQA & 0.414 & 0.395 & +1.52\% & -1.43\% \\
+    SAR-only & 0.870 & 0.196 & -- & -- \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Notably, Qwen's zero-shot optical MIS on paired captioning is \textbf{positive} (+9.59\%), suggesting the base model can use optical imagery. Fine-tuning in v1 and v2 then \textit{destroys} this ability before v3 recovers it. InternVL's base model, by contrast, already shows severe optical interference (-22.31\%) on captioning. Both models critically depend on images for SAR-only localization at zero-shot (+67\%).
+
 \subsection{Ablation Study: Qwen}
 The most consequential result in the paper comes from ablation on Qwen. Early checkpoints show that images, especially the optical component in paired RGB+SAR data, often hurt performance rather than help it.
 
