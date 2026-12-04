@@ -1,337 +1,128 @@
 # Multimodal Fusion for Remote Sensing
 
-A complete pipeline for curating multimodal remote sensing datasets, fine-tuning vision-language models (Qwen2.5-VL-7B and InternVL3.5-8B) with LoRA, and rigorously evaluating whether these models actually use visual information through a five-test ablation study.
+**EarthDial-Mini · Optical imagery and radar · Vision-language model ablations**
 
-**Key finding:** Both models overwhelmingly ignore images for paired optical+SAR data — producing nearly identical outputs with and without visual input. Fine-tuning makes this worse, not better.
+> **Problem.** When a vision-language model answers a satellite-image question, how much do the images improve its answer?
+>
+> **Approach.** Build a 19,995-example EarthDial subset, adapt Qwen and InternVL with LoRA, then rerun the same questions with optical images, radar images, or metadata changed.
+>
+> **Answer.** Across the fine-tuned runs, blanking both images changed the mean answer score by −0.006 to +0.013 out of 1 on the paired subset. Individual responses could still change substantially when inputs were swapped. The two measurements tell us different things about image use. [See the paired results](#what-changes-when-we-blank-the-images)
 
----
+[Dataset](#earthdial-mini) · [Test-set results](#test-set-results) · [Ablations](#what-changes-when-we-blank-the-images) · [Reproduce](#reproduce) · [Citation](#citation)
 
-## Table of Contents
+## From satellite imagery to a controlled comparison
 
-- [Overview](#overview)
-- [Dataset: EarthDial-Mini](#dataset-earthdial-mini)
-- [Models and Fine-Tuning](#models-and-fine-tuning)
-- [Evaluation Results](#evaluation-results)
-- [Phase 4: Ablation Study](#phase-4-ablation-study)
-- [Repository Structure](#repository-structure)
-- [Usage](#usage)
-- [Citation](#citation)
-
----
-
-## Overview
-
-This project investigates whether multimodal vision-language models genuinely learn cross-modal reasoning from remote sensing data, or simply rely on text. The pipeline consists of four phases:
-
-1. **Dataset curation** — Build a 20K-example multimodal instruction-tuning dataset from EarthDial (RGB, SAR, optical multispectral, paired cross-modal)
-2. **LoRA fine-tuning** — Three progressive training configurations per model (image-only, image+metadata, full fusion with oversampling)
-3. **Evaluation** — Automated metrics across modalities and task types
-4. **Ablation study** — Five diagnostic tests that decompose whether models encode, attend to, and causally use image information
-
----
-
-## Dataset: EarthDial-Mini
-
-Built from [akshaydudhane/EarthDial-Dataset](https://huggingface.co/datasets/akshaydudhane/EarthDial-Dataset) via a 7-stage pipeline (`scripts/build_dataset_new.py`).
-
-| Modality | Quota | Achieved | Task Types |
-|---|---|---|---|
-| RGB | 8,000 | 7,999 | Classification, captioning, VQA, multi-turn dialog |
-| SAR (Sentinel-1) | 6,000 | 6,000 | Localization, bbox reasoning, spatial VQA |
-| Optical MS (Sentinel-2) | 4,000 | 3,996 | Localization, multispectral VQA, EuroSAT classification |
-| RGB+SAR Paired | 2,000 | 2,000 | Cross-modal reasoning, tile matching |
-| **Total** | **20,000** | **19,995** | |
-
-Split: 70/15/15 train/val/test (13,996 / 2,999 / 3,000 examples).
-
-A v4 paired-only dataset (`track_a_mini_paired_v4/`) was also built with ~1,200 examples for targeted cross-modal training.
-
----
-
-## Models and Fine-Tuning
-
-### Models
-
-| Model | Architecture | Parameters | Image Processing |
-|---|---|---|---|
-| **Qwen2.5-VL-7B-Instruct** | Qwen2.5-VL | 7B | `AutoProcessor` + `process_vision_info` |
-| **InternVL3.5-8B** | InternVL3 | 8B | Dynamic 448x448 tiling + `model.chat()` API |
-
-### LoRA Training Configurations
-
-| Version | Input Configuration | Details |
-|---|---|---|
-| **v1** | Images only | Metadata stripped from questions — tests pure visual understanding |
-| **v2** | Images + metadata | Full question with sensor/resolution/location prefix |
-| **v3** | Images + metadata + paired oversampling | Paired examples drawn ~3x more often via `WeightedRandomSampler` |
-| **v4** | Paired-only dataset | Trained exclusively on `track_a_mini_paired_v4` (~1,200 paired examples) |
-
-All training uses LoRA (rank 64, alpha 128) on the language model layers, with the vision encoder frozen.
-
----
-
-## Evaluation Results
-
-Evaluated on the 3,000-example test split across all modalities and task types.
-
-### Qwen2.5-VL
-
-| Version | Classification Acc | Token F1 | Exact Match | BLEU-4 | ROUGE-L |
-|---|---|---|---|---|---|
-| v1 (image only) | 85.0% | 0.657 | 0.247 | 0.187 | 0.434 |
-| v2 (+ metadata) | **87.7%** | 0.654 | 0.252 | 0.167 | 0.414 |
-| v3 (+ oversample) | 84.5% | 0.652 | 0.253 | 0.181 | 0.427 |
-| v4 (paired only) | 36.2% | 0.569 | 0.077 | 0.022 | 0.182 |
-
-### InternVL3.5-8B
-
-| Version | Classification Acc | Token F1 | Exact Match | BLEU-4 | ROUGE-L |
-|---|---|---|---|---|---|
-| v1 (image only) | 88.2% | 0.680 | 0.290 | 0.212 | 0.451 |
-| v2 (+ metadata) | **89.8%** | 0.680 | 0.289 | 0.204 | 0.447 |
-| v3 (+ oversample) | 84.2% | 0.670 | 0.281 | 0.173 | 0.415 |
-
-**Observations:**
-- InternVL consistently outperforms Qwen across all metrics
-- v2 (adding metadata) yields the best classification accuracy for both models
-- v3 oversampling does not improve overall metrics and slightly hurts performance
-- v4 (paired-only training with ~1,200 examples) causes catastrophic degradation for Qwen — the small dataset size is insufficient
-
-### Performance by Modality (best checkpoint per model)
-
-| Modality | Qwen v2 F1 | InternVL v2 F1 |
-|---|---|---|
-| SAR | 0.863 | 0.879 |
-| RGB | 0.596 | 0.643 |
-| Paired | 0.496 | 0.518 |
-| Optical MS | 0.489 | 0.506 |
-
-Paired data consistently has the lowest performance — an early signal that cross-modal fusion is not working well.
-
----
-
-## Phase 4: Ablation Study
-
-The core contribution. Five diagnostic tests evaluate whether models genuinely use visual information on paired optical+SAR data, run across all checkpoints (zero-shot, v1, v2, v3) for both models.
-
-
-### Test : Counterfactual Sensitivity
-
-Swaps images or metadata between different examples and measures how often the model's output changes (flip rate). High flip rate = sensitive to that input.
-
-| Checkpoint | Qwen Img Flip | Qwen Meta Flip | InternVL Img Flip | InternVL Meta Flip |
-|---|---|---|---|---|
-| zero_shot | 98.7% | 98.9% | 81.9% | 93.3% |
-| v1 | 82.4% | 91.5% | 65.6% | 86.7% |
-| v2 | 85.3% | 89.2% | 65.6% | 86.2% |
-| v3 | 69.2% | 79.8% | 65.3% | 83.4% |
-
-Models are sensitive to swaps but metadata consistently produces higher flip rates than images. Fine-tuning reduces sensitivity, particularly for Qwen.
-
-### Test : Attention Distribution
-
-Measures what fraction of the model's attention goes to image tokens vs. text tokens.
-
-| Checkpoint | Qwen Image Attn | Qwen Text Attn | InternVL Image Attn | InternVL Text Attn |
-|---|---|---|---|---|
-| zero_shot | 19.5% | 80.5% | 5.6% | 94.4% |
-| v1 | 10.3% | 89.7% | 4.2% | 95.8% |
-| v2 | 9.5% | 90.6% | 4.7% | 95.4% |
-| v3 | 7.5% | 92.5% | 5.9% | 94.1% |
-
-Both models are overwhelmingly text-dominant. Qwen's image attention drops from 19.5% to 7.5% with fine-tuning — LoRA actively teaches the model to attend less to images. InternVL is even more text-dominant at 94-96% throughout.
-
-### Test : Structured Breakdown
-
-Compares multimodal performance against unimodal baselines (best single-modality score) per example.
-
-| Checkpoint | Qwen % Multimodal Worse | InternVL % Multimodal Worse |
-|---|---|---|
-| zero_shot | 58.3% | 45.2% |
-| v1 | 47.0% | 41.7% |
-| v2 | 54.8% | 40.5% |
-| v3 | 47.0% | 44.6% |
-
-40-58% of examples perform **worse** with multimodal input than with the best single modality alone. Adding the second image is not just unhelpful — it actively degrades performance for a large fraction of examples.
-
-### Test : Probing (Decodability vs. Behavioral Reliance)
-
-Trains linear probes on hidden states extracted from image token positions to predict task labels. Compares probe accuracy (what information is *encoded*) against MIS (what information is *used*).
-
-**Best probe accuracies (localization, 4 classes, random baseline = 25%):**
-
-| Model | Best Probe Acc | Source | Layer | Corresponding MIS |
-|---|---|---|---|---|
-| Qwen v1 | 55.6% | SAR | last | +0.003 |
-| InternVL v1 | 55.6% | SAR | last | -0.003 |
-| InternVL v2 | 55.6% | optical | last | -0.003 |
-| InternVL v2 | 55.6% | SAR | mid | +0.004 |
-
-These are **"encodes but doesn't use"** cases: the model's internal representations contain task-relevant information from images (probe accuracy well above chance) but do not use it in outputs (MIS ~ 0). The information is there but the model has learned to ignore it at decision time.
-
-### Synthesis
-
-The five tests paint a consistent picture:
-
-| Signal | Finding |
-|---|---|
-| **Causal use** (MIS) | Near zero — images don't change outputs |
-| **Sensitivity** (counterfactual) | High flip rates but unproductive — outputs change but don't improve |
-| **Attention** | 80-96% on text; fine-tuning makes it worse |
-| **Comparative** (breakdown) | 40-58% of examples are worse with multimodal input |
-| **Encoding** (probing) | Images are encoded but ignored at decision time |
-
-**Conclusion:** For paired optical+SAR remote sensing data with the current training setup, images are functionally decorative. Both models learn to rely on textual metadata and question patterns rather than visual content. Fine-tuning with LoRA on the language model while freezing the vision encoder does not fix this — it reinforces text dominance. Future work should explore unfreezing vision encoder layers, contrastive pretraining objectives, or architectures that force visual grounding.
-
----
-
-## Repository Structure
-
-```
-multimodal-fusion-remote-sensing/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── LICENSE
-├── qwen_converter.py                    # Format converter for evaluation
-│
-├── scripts/                             # Dataset pipeline
-│   └── build_dataset_new.py             # 7-stage dataset builder
-│
-├── scripts_qwen/                        # Qwen2.5-VL training & evaluation
-│   ├── finetune_v{1,2,3,4}.py           # LoRA fine-tuning (4 versions)
-│   ├── finetune_v4.sbatch               # SLURM job for v4
-│   ├── qwen_inference.py                # Zero-shot inference
-│   ├── qwen_inference_lora.py           # LoRA inference
-│   ├── qwen_evaluate.py                 # Metric computation
-│   ├── run_eval_pipeline.py             # Zero-shot eval orchestrator
-│   ├── run_eval_pipeline_lora.py        # LoRA eval orchestrator
-│   ├── build_paired_v4.py               # Paired dataset builder
-│   └── gpu_check.py                     # GPU diagnostics
-│
-├── scripts_internvl/                    # InternVL3.5-8B training & evaluation
-│   ├── finetune_v{1,2,3,4}.py           # LoRA fine-tuning (4 versions)
-│   ├── finetune_v4.sbatch               # SLURM job for v4
-│   ├── internvl_common.py               # Shared utilities (tiling, prompts)
-│   ├── internvl_inference.py            # Zero-shot inference
-│   ├── internvl_inference_lora.py       # LoRA inference
-│   ├── internvl_evaluate.py             # Metric computation
-│   ├── run_eval_pipeline.py             # Zero-shot eval orchestrator
-│   ├── run_eval_pipeline_lora.py        # LoRA eval orchestrator
-│   ├── build_paired_v4.py               # Paired dataset builder
-│   └── gpu_check.py                     # GPU diagnostics
-│
-├── scripts_ablation_qwen/               # Phase 4 ablation (Qwen)
-│   ├── phase4_ablation.sbatch           # SLURM job
-│   ├── run_phase4_pipeline.py           # 6-step orchestrator
-│   ├── prepare_ablation.py              # Build ablated input variants
-│   ├── run_ablation_inference.py        # Run inference on all variants
-│   ├── test1_ablation_mis.py            # Modality importance scores
-│   ├── test2_counterfactual.py          # Counterfactual generation
-│   ├── test2_analyze.py                 # Counterfactual analysis
-│   ├── test3_attention.py               # Attention distribution
-│   ├── test4_structured_breakdown.py    # Multimodal vs unimodal
-│   └── test5_probing.py                 # Hidden state probing
-│
-├── scripts_ablation_internvl/           # Phase 4 ablation (InternVL)
-│   └── (same structure as Qwen ablation)
-│
-├── outputs/
-│   ├── track_a_mini/                    # Dataset (train/val/test JSONL + images)
-│   ├── qwen_eval_v{1,2,3,4}/           # Qwen evaluation results
-│   ├── internvl_eval_v{1,2,3}/          # InternVL evaluation results
-│   ├── ablation_qwen/                   # Qwen ablation results (Phase 4)
-│   └── ablation_internvl/               # InternVL ablation results (Phase 4)
-│
-└── docs/
-    └── DATASET.md                       # Detailed dataset documentation
+```mermaid
+flowchart LR
+    E["EarthDial"] --> D["RGB · SAR · multispectral · paired optical + SAR"]
+    D --> S["EarthDial-Mini splits"]
+    S --> T["LoRA · Qwen and InternVL"]
+    S --> B["3,000-record evaluation"]
+    T --> B
+    T --> A["Paired-input ablations"]
+    A --> C["Blank a modality, swap an input, trace attention, or probe features"]
+    C --> R["Measure score, response changes, and decodable information"]
+    classDef source fill:#184658,stroke:#27738c,color:#fff
+    classDef measure fill:#e8f4e3,stroke:#66945d,color:#183a23
+    class E,D,S,T source
+    class B,A,C,R measure
 ```
 
-Adapter weights (`outputs/lora_v*/`, `outputs/internvl_lora_v*/`) are excluded from git due to size (~2.5 GB each). Large prediction JSONL files are also excluded — only summary metrics and test result JSON files are tracked.
+[Dataset composition figure](figures_final/dataset_composition.pdf) · [Test-set performance by modality](figures_final/modality_heatmap.pdf) · [Attention distribution](figures_final/attention_distribution.pdf)
 
----
+## EarthDial-Mini
 
-## Usage
+The [dataset builder](scripts/build_dataset_new.py) selects data from [EarthDial](https://huggingface.co/datasets/akshaydudhane/EarthDial-Dataset), assembles optical/SAR pairs, applies modality quotas, and shuffles records before splitting. The saved manifests contain **13,996 train**, **2,999 validation**, and **3,000 test** examples. The split is at the record level. The builder does not enforce geographic or source-image separation.
 
-### Prerequisites
+| Input | Records |
+| --- | ---: |
+| RGB | 7,999 |
+| SAR (synthetic aperture radar) | 6,000 |
+| Optical multispectral | 3,996 |
+| Paired optical + SAR | 2,000 |
+| **Total** | **19,995** |
 
-- Python 3.9+, PyTorch 2.6+, CUDA 12.4+
-- Single A100 GPU (40+ GB VRAM)
-- SLURM cluster with container support (for sbatch jobs)
+[Dataset construction and sources](docs/DATASET.md) · [Saved split manifests](outputs/track_a_mini/)
 
-### Build Dataset
+## Test-set results
+
+The active scripts configure [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) and [InternVL3.5-8B](https://huggingface.co/OpenGVLab/InternVL3_5-8B). The training scripts use **LoRA rank 32 and alpha 64**. Version 1 uses images with questions and strips the metadata prefix. Version 2 includes metadata. Version 3 also oversamples paired examples. Version 4 trains on a paired-only dataset.
+
+| Saved run | Classification accuracy (373 records) | Overall token F1 | Paired token F1 (312 records) |
+| --- | ---: | ---: | ---: |
+| [Qwen v1](outputs/qwen_eval_v1/metrics_summary.json) | 85.0% | 0.657 | 0.491 |
+| [Qwen v2](outputs/qwen_eval_v2/metrics_summary.json) | **87.7%** | 0.654 | 0.496 |
+| [Qwen v3](outputs/qwen_eval_v3/metrics_summary.json) | 84.5% | 0.652 | 0.481 |
+| [Qwen v4](outputs/qwen_eval_v4/metrics_summary.json) | 36.2% | 0.569 | 0.497 |
+| [InternVL v1](outputs/internvl_eval_v1/metrics_summary.json) | 88.2% | 0.680 | 0.518 |
+| [InternVL v2](outputs/internvl_eval_v2/metrics_summary.json) | **89.8%** | 0.680 | 0.518 |
+| [InternVL v3](outputs/internvl_eval_v3/metrics_summary.json) | 84.2% | 0.670 | 0.505 |
+
+Version 2 has the highest saved classification accuracy in both families. Qwen v4 loses overall performance while paired F1 stays close to v2. The table uses the per-run metric files. An older InternVL overview names a different base model, so consult the active configuration for what a new run would load. [InternVL configuration](scripts_internvl/internvl_common.py) · [Older overview](outputs/internvl_model_versions_comprehensive.json)
+
+## What changes when we blank the images?
+
+The image ablation replaces both images with blank placeholders and keeps the question and metadata. The table averages **full-input score minus blank-image score** across **168 paired records per checkpoint**, weighting each task by its count (100 localization, 66 VQA, 2 captioning). The score for these tasks is token F1. A positive delta means the full-input run scored higher.
+
+| Checkpoint | Qwen score delta | InternVL score delta |
+| --- | ---: | ---: |
+| Base model, zero-shot | [+0.036](outputs/ablation_qwen/zero_shot/test1_summary.json) | [+0.003](outputs/ablation_internvl/zero_shot/test1_summary.json) |
+| v1 | [−0.006](outputs/ablation_qwen/v1/test1_summary.json) | [+0.005](outputs/ablation_internvl/v1/test1_summary.json) |
+| v2 | [+0.001](outputs/ablation_qwen/v2/test1_summary.json) | [+0.013](outputs/ablation_internvl/v2/test1_summary.json) |
+| v3 | [+0.006](outputs/ablation_qwen/v3/test1_summary.json) | [+0.009](outputs/ablation_internvl/v3/test1_summary.json) |
+
+Small mean deltas can hide opposing effects. On Qwen v2, the mean is **−0.011 for localization** and **+0.021 for VQA**. Qwen's image contribution is smaller after adaptation in these runs, while InternVL's is slightly larger. These are descriptive differences from one ablation set.
+
+| Other diagnostic | What the saved outputs show |
+| --- | --- |
+| Swap an image or metadata | On 181 paired v2 examples, image swaps changed 71.3% of Qwen outputs and 57.5% of InternVL outputs. Metadata swaps changed 79.0% and 70.2%. This measures response sensitivity. [Qwen v2](outputs/ablation_qwen/v2/test2_summary.json) · [InternVL v2](outputs/ablation_internvl/v2/test2_summary.json) |
+| Trace attention | Qwen's mean image-token share fell from 19.5% at zero-shot to 7.5% at v3. InternVL's was 5.6% and 5.9%. Attention share alone cannot establish what caused an answer. [Plot](figures_final/attention_distribution.pdf) |
+| Compare one image with both | Blanking one image improved the score by more than 0.01 on 92 of 168 Qwen v2 examples and 68 of 168 InternVL v2 examples. Counts use unique example IDs. [Qwen examples](outputs/ablation_qwen/test4_multimodal_worse.json) · [InternVL examples](outputs/ablation_internvl/test4_multimodal_worse.json) |
+| Probe image features | An InternVL v2 optical-feature probe got 5 of 9 held-out localization labels correct. This small split shows a decodable signal under the probe setup. [Probe output](outputs/ablation_internvl/v2/test5_summary.json) |
+
+## Reproduce
+
+Start with the checked-in JSON and CSV summaries in [outputs](outputs/). The per-run evaluation files contain task and modality breakdowns. Original images, adapter weights, and raw inference outputs are excluded. The default ablation JSONL is also absent, so a new ablation run needs its own compatible input and referenced image files.
+
+<details>
+<summary>Build data and run the research scripts</summary>
+
+Run these from the repository root in an environment configured for the relevant stage. The [dependency list](requirements.txt) covers the original data workflow. Model training and evaluation need a compatible GPU PyTorch/Transformers setup and the packages imported by the scripts, including PEFT, Accelerate, and Qwen VL utilities for Qwen. Consult the model cards before selecting versions.
 
 ```bash
-cd scripts/
-python3 build_dataset_new.py explore
-python3 build_dataset_new.py plan
-python3 build_dataset_new.py download
-python3 build_dataset_new.py pair_index
-python3 build_dataset_new.py build --target 20000
-python3 build_dataset_new.py validate
+python scripts/build_dataset_new.py explore
+python scripts/build_dataset_new.py plan
+python scripts/build_dataset_new.py download
+python scripts/build_dataset_new.py pair_index
+python scripts/build_dataset_new.py build --target 20000
+python scripts/build_dataset_new.py validate
 ```
 
-### Fine-Tune
+The builder writes `track_a_mini/` relative to the working directory. With the generated image paths available under that directory, the Qwen v2 training and evaluation entry points below write to separate output directories.
 
 ```bash
-# Qwen v1 (image-only LoRA)
-python3 scripts_qwen/finetune_v1.py --data_dir track_a_mini --output_dir outputs/lora_v1
-
-# InternVL v1
-python3 scripts_internvl/finetune_v1.py --data_dir track_a_mini --output_dir outputs/internvl_lora_v1
+python scripts_qwen/finetune_v2.py --data_dir track_a_mini --output_dir outputs/lora_v2_reproduction
+python scripts_qwen/run_eval_pipeline_lora.py --adapter outputs/lora_v2_reproduction/final_adapter --test_jsonl track_a_mini/test.jsonl --output_dir outputs/qwen_eval_v2_reproduction
 ```
 
-### Evaluate
+The [Qwen ablation runner](scripts_ablation_qwen/run_phase4_pipeline.py) and [InternVL ablation runner](scripts_ablation_internvl/run_phase4_pipeline.py) take `--ablation_input` and `--image_root`. See the [ablation input schema](scripts_ablation_internvl/prepare_ablation.py) for the required fields. Each runner accepts `--checkpoints zero_shot` for a base-model-only run. Fine-tuned ablations require the corresponding adapter directories.
 
-```bash
-# Qwen zero-shot
-python3 scripts_qwen/run_eval_pipeline.py
-
-# Qwen with LoRA adapter
-python3 scripts_qwen/run_eval_pipeline_lora.py --adapter outputs/lora_v1/final_adapter
-```
-
-### Run Ablation Study
-
-```bash
-# Submit SLURM job (runs all 5 tests across 4 checkpoints)
-sbatch scripts_ablation_qwen/phase4_ablation.sbatch
-```
-
-Or run the pipeline directly:
-
-```bash
-python3 scripts_ablation_qwen/run_phase4_pipeline.py
-```
-
----
+</details>
 
 ## Citation
 
-If you use this work in your research:
-
 ```bibtex
 @misc{multimodal_fusion_rs_2026,
-  title={Multimodal Fusion for Remote Sensing: Do Vision-Language Models Actually Use Images?},
-  year={2026},
-  url={https://github.com/abdul-basit-ai/multimodal-fusion-remote-sensing}
+  title = {Multimodal Fusion for Remote Sensing: Do Vision-Language Models Actually Use Images?},
+  year = {2026},
+  url = {https://github.com/abdul-basit-ai/Multimodal-fusion-remote-sensing}
 }
-```
 
-Original dataset:
-
-```bibtex
 @dataset{akshaydudhane_earthdial,
-  title={EarthDial-Dataset},
-  author={Dudhane, Akshay and others},
-  url={https://huggingface.co/datasets/akshaydudhane/EarthDial-Dataset}
+  title = {EarthDial-Dataset},
+  author = {Dudhane, Akshay and others},
+  url = {https://huggingface.co/datasets/akshaydudhane/EarthDial-Dataset}
 }
 ```
 
----
-
-## License
-
-MIT License — see [LICENSE](LICENSE).
-
-**Last updated:** 2026-08-13
+Repository code is available under the [MIT License](LICENSE). See the [EarthDial dataset card](https://huggingface.co/datasets/akshaydudhane/EarthDial-Dataset) and model cards for upstream terms.
