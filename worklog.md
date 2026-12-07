@@ -15,6 +15,8 @@ Present the modality-use research question, experimental variants, saved results
 
 - Place the problem, remote sensing motivation, and approach paragraphs directly after the centered opening, followed by Experiment architecture and Results.
 
+- Add centered project badges for data, splits, seed, models, fine-tuning, compute configuration, best classification, and licenses.
+
 ## Owners
 
 - Codex owns the README layout and verification.
@@ -30,6 +32,8 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Publish and verify the introductory paragraphs before Experiment architecture.
 
+- [ ] Publish and verify the project badge rows.
+
 ## Decisions
 
 - Center the title and any opening subtitle, badges, or quick links. Preserve the wording and use the existing alignment for the remaining content.
@@ -38,6 +42,8 @@ Present the modality-use research question, experimental variants, saved results
 - Use white figure backgrounds, blue and orange model colors, pastel sensor inputs, and directly labelled values inspired by the AI-Bio figure sources.
 
 - The user refined the opening order to put the three introductory paragraphs before the architecture. Retain the architecture as the first numbered figure.
+
+- Use the A100 configuration recorded in the Slurm scripts for the HPC badge. Scope seed 42 to dataset construction, the best score to classification, and Apache 2.0 to the upstream EarthDial card.
 
 ## State
 
