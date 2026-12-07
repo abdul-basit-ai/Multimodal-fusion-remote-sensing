@@ -1,6 +1,10 @@
+<div align="center">
+
 # Multimodal Fusion for Remote Sensing
 
 **EarthDial-Mini · Optical imagery and radar · Vision-language model ablations**
+
+</div>
 
 > **Problem.** When a vision-language model answers a satellite-image question, how much do the images improve its answer?
 >
@@ -8,7 +12,11 @@
 >
 > **Answer.** Across the fine-tuned runs, blanking both images changed the mean answer score by −0.006 to +0.013 out of 1 on the paired subset. Individual responses could still change substantially when inputs were swapped. The two measurements tell us different things about image use. [See the paired results](#what-changes-when-we-blank-the-images)
 
+<div align="center">
+
 [Dataset](#earthdial-mini) · [Test-set results](#test-set-results) · [Ablations](#what-changes-when-we-blank-the-images) · [Reproduce](#reproduce) · [Citation](#citation)
+
+</div>
 
 ## From satellite imagery to a controlled comparison
 
