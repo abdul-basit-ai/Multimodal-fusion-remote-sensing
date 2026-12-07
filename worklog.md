@@ -13,7 +13,7 @@ Present the modality-use research question, experimental variants, saved results
 - Build coordinated result plots and an experiment architecture figure in the AI-Bio visual style.
 - Use the per-run metrics and actual training scripts to describe versions.
 
-- Place Experiment architecture directly after the centered opening, ahead of the problem statement and results.
+- Place the problem, remote sensing motivation, and approach paragraphs directly after the centered opening, followed by Experiment architecture and Results.
 
 ## Owners
 
@@ -28,12 +28,16 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Publish and verify the architecture section at the top of the README.
 
+- [ ] Publish and verify the introductory paragraphs before Experiment architecture.
+
 ## Decisions
 
 - Center the title and any opening subtitle, badges, or quick links. Preserve the wording and use the existing alignment for the remaining content.
 
 - The active scripts define v1 without metadata, v2 with metadata, v3 with paired oversampling, and v4 with paired-only training. Input-removal ablations are evaluation conditions. The README will explain both performance gains and measured image contribution.
 - Use white figure backgrounds, blue and orange model colors, pastel sensor inputs, and directly labelled values inspired by the AI-Bio figure sources.
+
+- The user refined the opening order to put the three introductory paragraphs before the architecture. Retain the architecture as the first numbered figure.
 
 ## State
 
