@@ -49,7 +49,7 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Replace and verify the full-resolution animation assets.
 
-- [ ] Replace the GIF embedding with the original MP4 URL and verify publication.
+- [x] Replace the GIF embedding with the original MP4 URL and verify publication.
 - [ ] Obtain a GitHub video attachment URL for an inline player.
 
 ## Decisions
@@ -88,3 +88,5 @@ Published and verified four compact badges with no forced line breaks on master.
 Rendered the 20-second animation and inspected one frame from each scene. The MP4 decodes successfully, and the GIF preview has 43 frames with a total duration of 20 seconds. Published and verified the MP4, 480 px GIF preview, renderer source, and README on master. The rendering sandbox is stopped.
 
 Rendered and inspected the original 1280 × 720 output. The MP4 retains 24 fps and decodes successfully. The GIF is 1280 × 720 and lasts 20 seconds. Media transfer hashes match the rendered files. Published and verified the original-resolution MP4, full-resolution GIF, 960 px README display width, and renderer source on master. The rendering session is stopped.
+
+Published and verified the original MP4 URL in place of the GIF. A GitHub attachment URL remains necessary for the native inline player.
