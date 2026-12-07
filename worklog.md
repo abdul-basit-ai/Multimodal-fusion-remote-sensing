@@ -40,7 +40,7 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Publish and verify the compact badge row.
 
-- [ ] Render and inspect the experiment animation and preview.
+- [x] Render and inspect the experiment animation and preview.
 - [ ] Publish and verify the README video embedding.
 
 ## Decisions
@@ -71,3 +71,5 @@ Verified on master that the header is followed by the problem, remote sensing mo
 Published and verified ten centered badges on master. Each badge links to its relevant section, configuration, or license source.
 
 Published and verified four compact badges with no forced line breaks on master.
+
+Rendered the 20-second animation and inspected one frame from each scene. The MP4 decodes successfully, and the GIF preview has 43 frames with a total duration of 20 seconds. Publication is underway.
