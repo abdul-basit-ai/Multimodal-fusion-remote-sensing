@@ -32,7 +32,7 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Publish and verify the introductory paragraphs before Experiment architecture.
 
-- [ ] Publish and verify the project badge rows.
+- [x] Publish and verify the project badge rows.
 
 ## Decisions
 
@@ -54,3 +54,5 @@ Reviewed the current README, metrics, ablation summaries, training scripts, and 
 Experiment architecture now follows the centered opening and precedes the problem statement and results. Navigation and figure numbers follow the new order. Published and verified on master.
 
 Verified on master that the header is followed by the problem, remote sensing motivation, approach, architecture, and results in that order.
+
+Published and verified ten centered badges on master. Each badge links to its relevant section, configuration, or license source.
