@@ -4,7 +4,22 @@
 
 **Remote sensing as a test of multimodal fusion, language priors, and sensor reliance**
 
-Qwen · InternVL · EarthDial-Mini · Optical imagery + SAR + text
+[![data: 19,995 records](https://img.shields.io/badge/data-19%2C995%20records-257de0?style=flat-square)](#earthdial-mini)
+[![input groups: RGB · SAR · optical MS · paired](https://img.shields.io/badge/input%20groups-RGB%20%C2%B7%20SAR%20%C2%B7%20optical%20MS%20%C2%B7%20paired-00a88f?style=flat-square)](#earthdial-mini)
+[![split: 13,996 / 2,999 / 3,000](https://img.shields.io/badge/split-13%2C996%20%2F%202%2C999%20%2F%203%2C000-257de0?style=flat-square)](docs/DATASET.md)
+[![data seed: 42](https://img.shields.io/badge/data%20seed-42-f47230?style=flat-square)](scripts/build_dataset_new.py)
+
+<br>
+
+[![models: Qwen · InternVL](https://img.shields.io/badge/models-Qwen%20%C2%B7%20InternVL-7661c8?style=flat-square)](#experiment-architecture)
+[![fine-tuning: LoRA · rank 32](https://img.shields.io/badge/fine--tuning-LoRA%20%C2%B7%20rank%2032-7661c8?style=flat-square)](scripts_qwen/finetune_v2.py)
+[![HPC config: Slurm · NVIDIA A100](https://img.shields.io/badge/HPC%20config-Slurm%20%C2%B7%20NVIDIA%20A100-76b900?style=flat-square)](scripts_qwen/finetune_v4.sbatch)
+[![best classification: InternVL v2 · 89.8%](https://img.shields.io/badge/best%20classification-InternVL%20v2%20%C2%B7%2089.8%25-257de0?style=flat-square)](#test-set-performance)
+
+<br>
+
+[![code license: MIT](https://img.shields.io/badge/code%20license-MIT-607086?style=flat-square)](LICENSE)
+[![EarthDial card license: Apache 2.0](https://img.shields.io/badge/EarthDial%20card%20license-Apache%202.0-607086?style=flat-square)](https://huggingface.co/datasets/akshaydudhane/EarthDial-Dataset)
 
 [Experiment architecture](#experiment-architecture) · [Results](#results-at-a-glance) · [Image contribution](#what-changes-when-we-blank-the-images) · [Dataset](#earthdial-mini) · [Reproduce](#reproduce)
 
