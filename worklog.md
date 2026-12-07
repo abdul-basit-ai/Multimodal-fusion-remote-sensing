@@ -19,6 +19,8 @@ Present the modality-use research question, experimental variants, saved results
 
 - Keep the header badges compact and limited to the most relevant project facts.
 
+- Create a short experiment animation in the clean white, blue, orange, teal, and purple style of the AI-Bio clip, then embed a compact preview near the README opening.
+
 ## Owners
 
 - Codex owns the README layout and verification.
@@ -38,6 +40,9 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Publish and verify the compact badge row.
 
+- [ ] Render and inspect the experiment animation and preview.
+- [ ] Publish and verify the README video embedding.
+
 ## Decisions
 
 - Center the title and any opening subtitle, badges, or quick links. Preserve the wording and use the existing alignment for the remaining content.
@@ -50,6 +55,8 @@ Present the modality-use research question, experimental variants, saved results
 - Use the A100 configuration recorded in the Slurm scripts for the HPC badge. Scope seed 42 to dataset construction, the best score to classification, and Apache 2.0 to the upstream EarthDial card.
 
 - Replace the ten-badge layout with four short badges for data size, LoRA rank, GPU configuration, and code license, using one row without forced breaks.
+
+- Use repository scores for the quantitative scenes and label the example question and answer as illustrative. The user approved Vercel rendering access after local execution failed.
 
 ## State
 
