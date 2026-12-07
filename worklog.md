@@ -45,7 +45,7 @@ Present the modality-use research question, experimental variants, saved results
 - [x] Render and inspect the experiment animation and preview.
 - [x] Publish and verify the README video embedding.
 
-- [ ] Replace and verify the full-resolution animation assets.
+- [x] Replace and verify the full-resolution animation assets.
 
 ## Decisions
 
@@ -80,4 +80,4 @@ Published and verified four compact badges with no forced line breaks on master.
 
 Rendered the 20-second animation and inspected one frame from each scene. The MP4 decodes successfully, and the GIF preview has 43 frames with a total duration of 20 seconds. Published and verified the MP4, 480 px GIF preview, renderer source, and README on master. The rendering sandbox is stopped.
 
-Rendered and inspected the original 1280 × 720 output. The MP4 retains 24 fps and decodes successfully. The GIF is 1280 × 720 and lasts 20 seconds. Media transfer hashes match the rendered files. Publication is underway.
+Rendered and inspected the original 1280 × 720 output. The MP4 retains 24 fps and decodes successfully. The GIF is 1280 × 720 and lasts 20 seconds. Media transfer hashes match the rendered files. Published and verified the original-resolution MP4, full-resolution GIF, 960 px README display width, and renderer source on master. The rendering session is stopped.
