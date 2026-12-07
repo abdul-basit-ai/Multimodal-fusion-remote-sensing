@@ -23,7 +23,7 @@ Present the modality-use research question, experimental variants, saved results
 
 - Retain the original 1280 × 720 media resolution and improve the readable size of the README animation.
 
-- Present the original MP4 directly in the README in place of the GIF.
+- Remove the video and its caption and regeneration instructions from the README.
 
 ## Owners
 
@@ -50,7 +50,9 @@ Present the modality-use research question, experimental variants, saved results
 - [x] Replace and verify the full-resolution animation assets.
 
 - [x] Replace the GIF embedding with the original MP4 URL and verify publication.
-- [ ] Obtain a GitHub video attachment URL for an inline player.
+- [x] Attachment upload cancelled by the user's request to remove the video.
+
+- [ ] Publish and verify removal of README video references.
 
 ## Decisions
 
@@ -90,3 +92,5 @@ Rendered the 20-second animation and inspected one frame from each scene. The MP
 Rendered and inspected the original 1280 × 720 output. The MP4 retains 24 fps and decodes successfully. The GIF is 1280 × 720 and lasts 20 seconds. Media transfer hashes match the rendered files. Published and verified the original-resolution MP4, full-resolution GIF, 960 px README display width, and renderer source on master. The rendering session is stopped.
 
 Published and verified the original MP4 URL in place of the GIF. A GitHub attachment URL remains necessary for the native inline player.
+
+The user requested video removal and said they want no more. Remove the README video references and end video work.
