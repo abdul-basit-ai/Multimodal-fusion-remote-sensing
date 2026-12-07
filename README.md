@@ -13,15 +13,9 @@
 
 </div>
 
-<p align="center">
-  <a href="docs/media/experiment.mp4">
-    <img src="docs/media/experiment-preview.gif" width="960" alt="Animated experiment showing optical and SAR inputs, LoRA variants, score improvements, and image blanking">
-  </a>
-  <br>
-  <sub><b>The experiment in 20 seconds.</b> <a href="docs/media/experiment.mp4">Watch the MP4</a></sub>
-  <br>
-  <sub>Illustrative sensor tiles and answer. Score scenes use the saved results. <a href="scripts/render_readme_video.py">Animation source</a></sub>
-</p>
+https://github.com/abdul-basit-ai/Multimodal-fusion-remote-sensing/raw/refs/heads/master/docs/media/experiment.mp4
+
+<p align="center"><sub><b>The experiment in 20 seconds.</b> Original 1280 × 720 MP4 at 24 fps. Illustrative sensor tiles and answer; score scenes use saved results. <a href="scripts/render_readme_video.py">Animation source</a></sub></p>
 
 **The problem.** A model can accept several modalities and still answer from a narrow part of its input. Language patterns, dataset regularities, and knowledge learned during pretraining can all provide shortcuts. Studies of language priors and modality bias motivate asking how much visual evidence contributes to an answer. [VLind-Bench](https://aclanthology.org/2025.naacl-findings.231/) · [Modality bias and preference optimization](https://openaccess.thecvf.com/content/CVPR2025/html/Zhang_Debiasing_Multimodal_Large_Language_Models_via_Noise-Aware_Preference_Optimization_CVPR_2025_paper.html)
 
