@@ -15,7 +15,7 @@
 
 <p align="center">
   <a href="docs/media/experiment.mp4">
-    <img src="docs/media/experiment-preview.gif" width="480" alt="Animated experiment showing optical and SAR inputs, LoRA variants, score improvements, and image blanking">
+    <img src="docs/media/experiment-preview.gif" width="960" alt="Animated experiment showing optical and SAR inputs, LoRA variants, score improvements, and image blanking">
   </a>
   <br>
   <sub><b>The experiment in 20 seconds.</b> <a href="docs/media/experiment.mp4">Watch the MP4</a></sub>

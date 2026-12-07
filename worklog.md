@@ -79,3 +79,5 @@ Published and verified ten centered badges on master. Each badge links to its re
 Published and verified four compact badges with no forced line breaks on master.
 
 Rendered the 20-second animation and inspected one frame from each scene. The MP4 decodes successfully, and the GIF preview has 43 frames with a total duration of 20 seconds. Published and verified the MP4, 480 px GIF preview, renderer source, and README on master. The rendering sandbox is stopped.
+
+Rendered and inspected the original 1280 × 720 output. The MP4 retains 24 fps and decodes successfully. The GIF is 1280 × 720 and lasts 20 seconds. Media transfer hashes match the rendered files. Publication is underway.

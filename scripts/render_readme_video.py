@@ -170,7 +170,7 @@ def render(out, source):
     command = [ffmpeg, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
                "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-an", "-c:v", "libx264",
                "-crf", "20", "-preset", "medium", "-pix_fmt", "yuv420p",
-               "-movflags", "+faststart", str(out / "experiment-master.mp4")]
+               "-movflags", "+faststart", str(out / "experiment.mp4")]
     process = subprocess.Popen(command, stdin=subprocess.PIPE)
     contact = []
     preview = []
@@ -192,24 +192,20 @@ def render(out, source):
             image.save(out / f"scene-{scene + 1}.png")
             contact.append(image.resize((640, 360), Image.Resampling.LANCZOS))
         process.stdin.write(image.tobytes())
-        if frame_index % 6 == 0:
-            preview.append(image.resize((480, 270), Image.Resampling.LANCZOS))
+        if frame_index % 3 == 0:
+            preview.append(image.copy())
     process.stdin.close()
     if process.wait():
         raise RuntimeError("Video encoding failed")
-    subprocess.run([ffmpeg, "-y", "-loglevel", "error", "-i", str(out / "experiment-master.mp4"),
-                    "-vf", "scale=960:540", "-r", "16", "-c:v", "libx264", "-preset", "medium",
-                    "-crf", "25", "-pix_fmt", "yuv420p", "-movflags", "+faststart",
-                    str(out / "experiment.mp4")], check=True)
-    (out / "experiment-master.mp4").unlink()
     sheet = Image.new("RGB", (1280, 720), WHITE)
     for index, image in enumerate(contact):
         sheet.paste(image, ((index % 2) * 640, (index // 2) * 360))
     sheet.save(out / "contact-sheet.png")
-    palette = sheet.quantize(colors=80)
+    palette = sheet.quantize(colors=256)
     preview = [image.quantize(palette=palette, dither=Image.Dither.NONE) for image in preview]
     preview[0].save(out / "experiment-preview.gif", save_all=True, append_images=preview[1:],
-                    duration=250, loop=0, optimize=True, disposal=1)
+                    duration=[120 if i % 2 == 0 else 130 for i in range(len(preview))],
+                    loop=0, optimize=True, disposal=1)
     print(json.dumps({p.name: p.stat().st_size for p in out.iterdir()}, indent=2))
 
 
