@@ -13,6 +13,8 @@ Present the modality-use research question, experimental variants, saved results
 - Build coordinated result plots and an experiment architecture figure in the AI-Bio visual style.
 - Use the per-run metrics and actual training scripts to describe versions.
 
+- Place Experiment architecture directly after the centered opening, ahead of the problem statement and results.
+
 ## Owners
 
 - Codex owns the README layout and verification.
@@ -23,6 +25,8 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Generate the result and architecture figures.
 - [x] Publish and verify the revised README and source links.
+
+- [ ] Publish and verify the architecture section at the top of the README.
 
 ## Decisions
 
