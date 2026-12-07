@@ -13,10 +13,6 @@
 
 </div>
 
-https://github.com/abdul-basit-ai/Multimodal-fusion-remote-sensing/raw/refs/heads/master/docs/media/experiment.mp4
-
-<p align="center"><sub><b>The experiment in 20 seconds.</b> Original 1280 × 720 MP4 at 24 fps. Illustrative sensor tiles and answer; score scenes use saved results. <a href="scripts/render_readme_video.py">Animation source</a></sub></p>
-
 **The problem.** A model can accept several modalities and still answer from a narrow part of its input. Language patterns, dataset regularities, and knowledge learned during pretraining can all provide shortcuts. Studies of language priors and modality bias motivate asking how much visual evidence contributes to an answer. [VLind-Bench](https://aclanthology.org/2025.naacl-findings.231/) · [Modality bias and preference optimization](https://openaccess.thecvf.com/content/CVPR2025/html/Zhang_Debiasing_Multimodal_Large_Language_Models_via_Noise-Aware_Preference_Optimization_CVPR_2025_paper.html)
 
 **Why remote sensing?** Optical images and synthetic aperture radar (SAR) offer different views of the same location. EarthDial also provides RGB imagery, optical multispectral examples, questions, and sensor metadata. This makes it possible to ask whether a VLM benefits from complementary evidence and how its answers change when one source is removed.
@@ -99,8 +95,6 @@ We curated **19,995 records** from EarthDial, covering scene classification, cap
 The dataset builder assembles optical–SAR pairs, applies modality quotas, shuffles records, and splits at the record level. Geographic and source-image separation are outside the implemented split controls. Inputs are supplied through image files and text prompts. The optical multispectral label identifies a source-data group. [Dataset documentation](docs/DATASET.md) · [Builder](scripts/build_dataset_new.py) · [Saved manifests](outputs/track_a_mini/)
 
 ## Reproduce
-
-The header animation uses [saved figure data](docs/figures/data.json). To regenerate it, install `Pillow` and `imageio-ffmpeg`, then run `python scripts/render_readme_video.py` from the repository root.
 
 Start with the checked-in JSON and CSV summaries in [outputs](outputs/). The per-run evaluation files contain task and modality breakdowns. Original images, adapter weights, and raw inference outputs are excluded. The default ablation JSONL is also absent, so a new ablation run needs its own compatible input and referenced image files.
 
