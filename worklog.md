@@ -17,6 +17,8 @@ Present the modality-use research question, experimental variants, saved results
 
 - Add centered project badges for data, splits, seed, models, fine-tuning, compute configuration, best classification, and licenses.
 
+- Keep the header badges compact and limited to the most relevant project facts.
+
 ## Owners
 
 - Codex owns the README layout and verification.
@@ -34,6 +36,8 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Publish and verify the project badge rows.
 
+- [ ] Publish and verify the compact badge row.
+
 ## Decisions
 
 - Center the title and any opening subtitle, badges, or quick links. Preserve the wording and use the existing alignment for the remaining content.
@@ -44,6 +48,8 @@ Present the modality-use research question, experimental variants, saved results
 - The user refined the opening order to put the three introductory paragraphs before the architecture. Retain the architecture as the first numbered figure.
 
 - Use the A100 configuration recorded in the Slurm scripts for the HPC badge. Scope seed 42 to dataset construction, the best score to classification, and Apache 2.0 to the upstream EarthDial card.
+
+- Replace the ten-badge layout with four short badges for data size, LoRA rank, GPU configuration, and code license, using one row without forced breaks.
 
 ## State
 
