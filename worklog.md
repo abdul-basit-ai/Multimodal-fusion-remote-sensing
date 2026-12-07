@@ -36,7 +36,7 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Publish and verify the project badge rows.
 
-- [ ] Publish and verify the compact badge row.
+- [x] Publish and verify the compact badge row.
 
 ## Decisions
 
@@ -62,3 +62,5 @@ Experiment architecture now follows the centered opening and precedes the proble
 Verified on master that the header is followed by the problem, remote sensing motivation, approach, architecture, and results in that order.
 
 Published and verified ten centered badges on master. Each badge links to its relevant section, configuration, or license source.
+
+Published and verified four compact badges with no forced line breaks on master.
