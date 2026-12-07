@@ -1,92 +1,95 @@
 <div align="center">
 
-# Multimodal Fusion for Remote Sensing
+# Do Vision–Language Models Use Every Modality?
 
-**EarthDial-Mini · Optical imagery and radar · Vision-language model ablations**
+**Remote sensing as a test of multimodal fusion, language priors, and sensor reliance**
 
-</div>
+Qwen · InternVL · EarthDial-Mini · Optical imagery + SAR + text
 
-> **Problem.** When a vision-language model answers a satellite-image question, how much do the images improve its answer?
->
-> **Approach.** Build a 19,995-example EarthDial subset, adapt Qwen and InternVL with LoRA, then rerun the same questions with optical images, radar images, or metadata changed.
->
-> **Answer.** Across the fine-tuned runs, blanking both images changed the mean answer score by −0.006 to +0.013 out of 1 on the paired subset. Individual responses could still change substantially when inputs were swapped. The two measurements tell us different things about image use. [See the paired results](#what-changes-when-we-blank-the-images)
-
-<div align="center">
-
-[Dataset](#earthdial-mini) · [Test-set results](#test-set-results) · [Ablations](#what-changes-when-we-blank-the-images) · [Reproduce](#reproduce) · [Citation](#citation)
+[Results](#results-at-a-glance) · [Experiment architecture](#experiment-architecture) · [Image contribution](#what-changes-when-we-blank-the-images) · [Dataset](#earthdial-mini) · [Reproduce](#reproduce)
 
 </div>
 
-## From satellite imagery to a controlled comparison
+**The problem.** A model can accept several modalities and still answer from a narrow part of its input. Language patterns, dataset regularities, and knowledge learned during pretraining can all provide shortcuts. Studies of language priors and modality bias motivate asking how much visual evidence contributes to an answer. [VLind-Bench](https://aclanthology.org/2025.naacl-findings.231/) · [Modality bias and preference optimization](https://openaccess.thecvf.com/content/CVPR2025/html/Zhang_Debiasing_Multimodal_Large_Language_Models_via_Noise-Aware_Preference_Optimization_CVPR_2025_paper.html)
 
-```mermaid
-flowchart LR
-    E["EarthDial"] --> D["RGB · SAR · multispectral · paired optical + SAR"]
-    D --> S["EarthDial-Mini splits"]
-    S --> T["LoRA · Qwen and InternVL"]
-    S --> B["3,000-record evaluation"]
-    T --> B
-    T --> A["Paired-input ablations"]
-    A --> C["Blank a modality, swap an input, trace attention, or probe features"]
-    C --> R["Measure score, response changes, and decodable information"]
-    classDef source fill:#184658,stroke:#27738c,color:#fff
-    classDef measure fill:#e8f4e3,stroke:#66945d,color:#183a23
-    class E,D,S,T source
-    class B,A,C,R measure
-```
+**Why remote sensing?** Optical images and synthetic aperture radar (SAR) offer different views of the same location. EarthDial also provides RGB imagery, optical multispectral examples, questions, and sensor metadata. This makes it possible to ask whether a VLM benefits from complementary evidence and how its answers change when one source is removed.
 
-[Dataset composition figure](figures_final/dataset_composition.pdf) · [Test-set performance by modality](figures_final/modality_heatmap.pdf) · [Attention distribution](figures_final/attention_distribution.pdf)
+**Our approach.** Evaluate two VLM families zero-shot, adapt them with several LoRA recipes, then hold the question and checkpoint fixed while blanking optical images, SAR images, both images, or removing metadata. We also swap inputs, inspect attention, and probe image features. The goal is to examine task performance alongside dependence on the available evidence.
 
-## EarthDial-Mini
+## Results at a glance
 
-The [dataset builder](scripts/build_dataset_new.py) selects data from [EarthDial](https://huggingface.co/datasets/akshaydudhane/EarthDial-Dataset), assembles optical/SAR pairs, applies modality quotas, and shuffles records before splitting. The saved manifests contain **13,996 train**, **2,999 validation**, and **3,000 test** examples. The split is at the record level. The builder does not enforce geographic or source-image separation.
+| Finding | Saved result |
+| --- | --- |
+| Fine-tuning improves full-input answers | On the matched 168-record paired subset, Qwen rises from **0.272** zero-shot to **0.475** at v2. InternVL rises from **0.380** to **0.512** token F1. |
+| Metadata helps classification | v2 records **87.7%** for Qwen and **89.8%** for InternVL, the highest classification accuracy among their saved runs. |
+| Average image contribution is small after adaptation | Across v1–v3, full-input minus blank-image F1 ranges from **−0.006 to +0.013** on the paired subset. |
+| Paired-only training trades off broader performance | Qwen v4 records **0.497** paired F1 and **36.2%** classification accuracy on the 3,000-record evaluation. |
 
-| Input | Records |
-| --- | ---: |
-| RGB | 7,999 |
-| SAR (synthetic aperture radar) | 6,000 |
-| Optical multispectral | 3,996 |
-| Paired optical + SAR | 2,000 |
-| **Total** | **19,995** |
+![Full-input paired token F1 before and after fine-tuning, with Qwen in blue and InternVL in orange.](docs/figures/paired-performance.svg)
 
-[Dataset construction and sources](docs/DATASET.md) · [Saved split manifests](outputs/track_a_mini/)
+**Fig. 1.** Each checkpoint is evaluated on 168 paired records, with the full optical–SAR input. The plot uses task-count-weighted token F1 from the ablation summaries. Its zero-shot and fine-tuned points share the same evaluation scope. [Qwen summaries](outputs/ablation_qwen/) · [InternVL summaries](outputs/ablation_internvl/)
 
-## Test-set results
+## Experiment architecture
 
-The active scripts configure [Qwen2.5-VL-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-VL-7B-Instruct) and [InternVL3.5-8B](https://huggingface.co/OpenGVLab/InternVL3_5-8B). The training scripts use **LoRA rank 32 and alpha 64**. Version 1 uses images with questions and strips the metadata prefix. Version 2 includes metadata. Version 3 also oversamples paired examples. Version 4 trains on a paired-only dataset.
+![Sensor inputs, metadata, sampling policy, and adaptation for zero-shot and variants v1 through v4, followed by input-removal evaluation conditions.](docs/figures/experiment-architecture.svg)
 
-| Saved run | Classification accuracy (373 records) | Overall token F1 | Paired token F1 (312 records) |
+**Fig. 2.** The top row illustrates the sensor inputs. The shared vision–language path is a conceptual view of image encoding, token assembly, and answer generation. Each training recipe receives the question and the image paths available for that record. Paired records contain optical and SAR images together. The bottom row shows the controlled input removals used at evaluation. Sensor tiles are schematic illustrations.
+
+| Version | What changes | Question it tests |
+| --- | --- | --- |
+| Zero-shot | Evaluate the pretrained checkpoint | What does the base model already accomplish? |
+| v1 | Mixed-sensor training, metadata stripped from the question | How much does visual instruction tuning help? |
+| v2 | Include sensor, resolution, location, date, and available metadata | Does contextual information improve answers? |
+| v3 | Sample paired optical–SAR training examples about three times as often | Does emphasizing paired data improve fusion? |
+| v4 | Train on a larger paired-only dataset | Does specialization improve paired reasoning at the cost of broader tasks? |
+
+The active scripts specify **Qwen2.5-VL-7B-Instruct** and **InternVL3.5-8B**, using **LoRA rank 32 and alpha 64**. Saved v4 evaluation metrics are available for Qwen. The older InternVL overview names InternVL2-26B, while the active utilities load InternVL3.5-8B. [Qwen v1](scripts_qwen/finetune_v1.py) · [v2](scripts_qwen/finetune_v2.py) · [v3](scripts_qwen/finetune_v3.py) · [v4](scripts_qwen/finetune_v4.py) · [InternVL configuration](scripts_internvl/internvl_common.py)
+
+## Test-set performance
+
+![Classification accuracy for seven trained checkpoints beside a heatmap of token F1 across RGB, SAR, multispectral optical, and paired inputs.](docs/figures/test-results.svg)
+
+**Fig. 3.** Classification accuracy uses **373 records**. The four input groups contain **1,206 RGB**, **833 SAR**, **649 optical multispectral**, and **312 paired** records. Each group combines its own task mix, so differences between columns reflect both sensor and task composition.
+
+| Saved run | Classification accuracy | Overall token F1 | Paired token F1 |
 | --- | ---: | ---: | ---: |
 | [Qwen v1](outputs/qwen_eval_v1/metrics_summary.json) | 85.0% | 0.657 | 0.491 |
-| [Qwen v2](outputs/qwen_eval_v2/metrics_summary.json) | **87.7%** | 0.654 | 0.496 |
+| [Qwen v2](outputs/qwen_eval_v2/metrics_summary.json) | 87.7% | 0.654 | 0.496 |
 | [Qwen v3](outputs/qwen_eval_v3/metrics_summary.json) | 84.5% | 0.652 | 0.481 |
 | [Qwen v4](outputs/qwen_eval_v4/metrics_summary.json) | 36.2% | 0.569 | 0.497 |
 | [InternVL v1](outputs/internvl_eval_v1/metrics_summary.json) | 88.2% | 0.680 | 0.518 |
-| [InternVL v2](outputs/internvl_eval_v2/metrics_summary.json) | **89.8%** | 0.680 | 0.518 |
+| [InternVL v2](outputs/internvl_eval_v2/metrics_summary.json) | 89.8% | 0.680 | 0.518 |
 | [InternVL v3](outputs/internvl_eval_v3/metrics_summary.json) | 84.2% | 0.670 | 0.505 |
 
-Version 2 has the highest saved classification accuracy in both families. Qwen v4 loses overall performance while paired F1 stays close to v2. The table uses the per-run metric files. An older InternVL overview names a different base model, so consult the active configuration for what a new run would load. [InternVL configuration](scripts_internvl/internvl_common.py) · [Older overview](outputs/internvl_model_versions_comprehensive.json)
+The table and heatmap use the per-run metric files linked above. Exact plotted values and their source paths are collected in [figure data](docs/figures/data.json). v2 improves classification over v1 by **2.7 percentage points** for Qwen and **1.6 points** for InternVL. Overall F1 changes little. Oversampling and paired-only training produce different tradeoffs across tasks.
 
 ## What changes when we blank the images?
 
-The image ablation replaces both images with blank placeholders and keeps the question and metadata. The table averages **full-input score minus blank-image score** across **168 paired records per checkpoint**, weighting each task by its count (100 localization, 66 VQA, 2 captioning). The score for these tasks is token F1. A positive delta means the full-input run scored higher.
+![Full-input and blank-image scores for zero-shot and fine-tuned checkpoints, with their differences labelled.](docs/figures/image-contribution.svg)
 
-| Checkpoint | Qwen score delta | InternVL score delta |
-| --- | ---: | ---: |
-| Base model, zero-shot | [+0.036](outputs/ablation_qwen/zero_shot/test1_summary.json) | [+0.003](outputs/ablation_internvl/zero_shot/test1_summary.json) |
-| v1 | [−0.006](outputs/ablation_qwen/v1/test1_summary.json) | [+0.005](outputs/ablation_internvl/v1/test1_summary.json) |
-| v2 | [+0.001](outputs/ablation_qwen/v2/test1_summary.json) | [+0.013](outputs/ablation_internvl/v2/test1_summary.json) |
-| v3 | [+0.006](outputs/ablation_qwen/v3/test1_summary.json) | [+0.009](outputs/ablation_internvl/v3/test1_summary.json) |
+**Fig. 4.** Filled dots show full-input F1. Hollow dots show F1 after both images are replaced by blank placeholders. Questions and metadata stay available. Each mean weights **100 localization**, **66 VQA**, and **2 captioning** records by their counts.
 
-Small mean deltas can hide opposing effects. On Qwen v2, the mean is **−0.011 for localization** and **+0.021 for VQA**. Qwen's image contribution is smaller after adaptation in these runs, while InternVL's is slightly larger. These are descriptive differences from one ablation set.
+Fine-tuning improves the full-input score, and the blank-image score rises too. This is consistent with answers benefiting from nonvisual signals in these runs. Establishing how much comes from language priors, dataset regularities, or learned model priors would require further controls. The small mean differences also contain opposing task effects. Qwen v2 records **−0.011** for localization and **+0.021** for VQA. [Qwen v2 evidence](outputs/ablation_qwen/v2/test1_summary.json) · [InternVL v2 evidence](outputs/ablation_internvl/v2/test1_summary.json)
 
-| Other diagnostic | What the saved outputs show |
+| Diagnostic | What it adds |
 | --- | --- |
-| Swap an image or metadata | On 181 paired v2 examples, image swaps changed 71.3% of Qwen outputs and 57.5% of InternVL outputs. Metadata swaps changed 79.0% and 70.2%. This measures response sensitivity. [Qwen v2](outputs/ablation_qwen/v2/test2_summary.json) · [InternVL v2](outputs/ablation_internvl/v2/test2_summary.json) |
-| Trace attention | Qwen's mean image-token share fell from 19.5% at zero-shot to 7.5% at v3. InternVL's was 5.6% and 5.9%. Attention share alone cannot establish what caused an answer. [Plot](figures_final/attention_distribution.pdf) |
-| Compare one image with both | Blanking one image improved the score by more than 0.01 on 92 of 168 Qwen v2 examples and 68 of 168 InternVL v2 examples. Counts use unique example IDs. [Qwen examples](outputs/ablation_qwen/test4_multimodal_worse.json) · [InternVL examples](outputs/ablation_internvl/test4_multimodal_worse.json) |
-| Probe image features | An InternVL v2 optical-feature probe got 5 of 9 held-out localization labels correct. This small split shows a decodable signal under the probe setup. [Probe output](outputs/ablation_internvl/v2/test5_summary.json) |
+| Swap an image or metadata | On 181 paired v2 examples, image swaps changed **71.3%** of Qwen outputs and **57.5%** of InternVL outputs. Metadata swaps changed **79.0%** and **70.2%**. These measure response sensitivity. [Qwen](outputs/ablation_qwen/v2/test2_summary.json) · [InternVL](outputs/ablation_internvl/v2/test2_summary.json) |
+| Compare one image with both | Blanking one image improved the score by more than 0.01 on **92 of 168** Qwen v2 examples and **68 of 168** InternVL v2 examples. Counts use unique example IDs. [Qwen cases](outputs/ablation_qwen/test4_multimodal_worse.json) · [InternVL cases](outputs/ablation_internvl/test4_multimodal_worse.json) |
+| Trace attention | Qwen's image-token attention share fell from **19.5%** zero-shot to **7.5%** at v3. InternVL's changed from **5.6%** to **5.9%**. Attention is a descriptive diagnostic. [Attention figure](figures_final/attention_distribution.pdf) |
+| Probe image features | An InternVL v2 optical-feature probe correctly classified **5 of 9** held-out localization labels, showing a decodable signal in this small probe split. [Probe output](outputs/ablation_internvl/v2/test5_summary.json) |
+
+## EarthDial-Mini
+
+We curated **19,995 records** from EarthDial, covering scene classification, captioning, VQA, localization, and bounding-box reasoning. The saved split contains **13,996 training**, **2,999 validation**, and **3,000 test** records.
+
+| Input group | Records |
+| --- | ---: |
+| RGB | 7,999 |
+| SAR | 6,000 |
+| Optical multispectral | 3,996 |
+| Paired optical + SAR | 2,000 |
+
+The dataset builder assembles optical–SAR pairs, applies modality quotas, shuffles records, and splits at the record level. Geographic and source-image separation are outside the implemented split controls. Inputs are supplied through image files and text prompts. The optical multispectral label identifies a source-data group. [Dataset documentation](docs/DATASET.md) · [Builder](scripts/build_dataset_new.py) · [Saved manifests](outputs/track_a_mini/)
 
 ## Reproduce
 

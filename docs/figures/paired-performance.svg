@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-labelledby="title description" font-family="DejaVu Sans, Arial, sans-serif"><title id="title">Paired evaluation before and after fine-tuning</title><desc id="description">Qwen full-input F1 rises from 0.272 zero-shot to 0.475 at v2. InternVL rises from 0.380 to 0.512. v1 and v3 are also shown.</desc><rect x="0" y="0" width="1200" height="630" rx="0" fill="#FFFFFF" stroke="none"/><text x="40" y="42" fill="#172B4D" font-size="28" font-weight="700" text-anchor="start">Fine-tuning improves answers on the paired subset</text>
+<text x="40" y="73" fill="#607086" font-size="17" font-weight="400" text-anchor="start">Full optical + SAR input · same 168 paired records per checkpoint · token F1</text>
+<text x="80" y="118" fill="#257DE0" font-size="22" font-weight="700" text-anchor="start">Qwen</text>
+<line x1="80" y1="463" x2="515" y2="463" stroke="#E4EAF2" stroke-width="1" />
+<text x="65" y="469" fill="#607086" font-size="15" font-weight="400" text-anchor="end">0.0</text>
+<line x1="80" y1="359.66666666666663" x2="515" y2="359.66666666666663" stroke="#E4EAF2" stroke-width="1" />
+<text x="65" y="365.66666666666663" fill="#607086" font-size="15" font-weight="400" text-anchor="end">0.2</text>
+<line x1="80" y1="256.3333333333333" x2="515" y2="256.3333333333333" stroke="#E4EAF2" stroke-width="1" />
+<text x="65" y="262.3333333333333" fill="#607086" font-size="15" font-weight="400" text-anchor="end">0.4</text>
+<line x1="80" y1="153" x2="515" y2="153" stroke="#E4EAF2" stroke-width="1" />
+<text x="65" y="159" fill="#607086" font-size="15" font-weight="400" text-anchor="end">0.6</text>
+<polyline points="80,322.6699896502837 215,214.72941036627907 350,217.38748529943015 485,212.9261593000568" fill="none" stroke="#257DE0" stroke-width="3.5"/>
+<circle cx="80" cy="322.6699896502837" r="7" fill="#257DE0" stroke="none" stroke-width="2.5"/>
+<text x="80" y="302.6699896502837" fill="#257DE0" font-size="18" font-weight="700" text-anchor="middle">0.272</text>
+<text x="80" y="493" fill="#607086" font-size="17" font-weight="500" text-anchor="middle">Zero-shot</text>
+<circle cx="215" cy="214.72941036627907" r="7" fill="#257DE0" stroke="none" stroke-width="2.5"/>
+<text x="215" y="194.72941036627907" fill="#257DE0" font-size="18" font-weight="700" text-anchor="middle">0.481</text>
+<text x="215" y="493" fill="#607086" font-size="17" font-weight="500" text-anchor="middle">v1</text>
+<circle cx="350" cy="217.38748529943015" r="7" fill="#257DE0" stroke="none" stroke-width="2.5"/>
+<text x="350" y="197.38748529943015" fill="#257DE0" font-size="18" font-weight="700" text-anchor="middle">0.475</text>
+<text x="350" y="493" fill="#607086" font-size="17" font-weight="500" text-anchor="middle">v2</text>
+<circle cx="485" cy="212.9261593000568" r="7" fill="#257DE0" stroke="none" stroke-width="2.5"/>
+<text x="485" y="192.9261593000568" fill="#257DE0" font-size="18" font-weight="700" text-anchor="middle">0.484</text>
+<text x="485" y="493" fill="#607086" font-size="17" font-weight="500" text-anchor="middle">v3</text>
+<text x="80" y="548" fill="#257DE0" font-size="21" font-weight="700" text-anchor="start">Zero-shot → v2   +0.204 F1</text>
+<text x="650" y="118" fill="#F47230" font-size="22" font-weight="700" text-anchor="start">InternVL</text>
+<line x1="650" y1="463" x2="1085" y2="463" stroke="#E4EAF2" stroke-width="1" />
+<text x="635" y="469" fill="#607086" font-size="15" font-weight="400" text-anchor="end">0.0</text>
+<line x1="650" y1="359.66666666666663" x2="1085" y2="359.66666666666663" stroke="#E4EAF2" stroke-width="1" />
+<text x="635" y="365.66666666666663" fill="#607086" font-size="15" font-weight="400" text-anchor="end">0.2</text>
+<line x1="650" y1="256.3333333333333" x2="1085" y2="256.3333333333333" stroke="#E4EAF2" stroke-width="1" />
+<text x="635" y="262.3333333333333" fill="#607086" font-size="15" font-weight="400" text-anchor="end">0.4</text>
+<line x1="650" y1="153" x2="1085" y2="153" stroke="#E4EAF2" stroke-width="1" />
+<text x="635" y="159" fill="#607086" font-size="15" font-weight="400" text-anchor="end">0.6</text>
+<polyline points="650,266.57110390187535 785,202.758795499219 920,198.6972382591407 1055,201.26909533013878" fill="none" stroke="#F47230" stroke-width="3.5"/>
+<circle cx="650" cy="266.57110390187535" r="7" fill="#F47230" stroke="none" stroke-width="2.5"/>
+<text x="650" y="246.57110390187535" fill="#F47230" font-size="18" font-weight="700" text-anchor="middle">0.380</text>
+<text x="650" y="493" fill="#607086" font-size="17" font-weight="500" text-anchor="middle">Zero-shot</text>
+<circle cx="785" cy="202.758795499219" r="7" fill="#F47230" stroke="none" stroke-width="2.5"/>
+<text x="785" y="182.758795499219" fill="#F47230" font-size="18" font-weight="700" text-anchor="middle">0.504</text>
+<text x="785" y="493" fill="#607086" font-size="17" font-weight="500" text-anchor="middle">v1</text>
+<circle cx="920" cy="198.6972382591407" r="7" fill="#F47230" stroke="none" stroke-width="2.5"/>
+<text x="920" y="178.6972382591407" fill="#F47230" font-size="18" font-weight="700" text-anchor="middle">0.512</text>
+<text x="920" y="493" fill="#607086" font-size="17" font-weight="500" text-anchor="middle">v2</text>
+<circle cx="1055" cy="201.26909533013878" r="7" fill="#F47230" stroke="none" stroke-width="2.5"/>
+<text x="1055" y="181.26909533013878" fill="#F47230" font-size="18" font-weight="700" text-anchor="middle">0.507</text>
+<text x="1055" y="493" fill="#607086" font-size="17" font-weight="500" text-anchor="middle">v3</text>
+<text x="650" y="548" fill="#F47230" font-size="21" font-weight="700" text-anchor="start">Zero-shot → v2   +0.131 F1</text>
+<text x="40" y="600" fill="#607086" font-size="16" font-weight="400" text-anchor="start">Weighted across 100 localization, 66 VQA, and 2 captioning records. Values are descriptive means.</text></svg>

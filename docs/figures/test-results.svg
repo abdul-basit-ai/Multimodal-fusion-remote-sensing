@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="620" viewBox="0 0 1120 620" role="img" aria-labelledby="title description" font-family="DejaVu Sans, Arial, sans-serif"><title id="title">Test-set accuracy and modality heatmap</title><desc id="description">Seven trained checkpoints with classification accuracy and token F1 for RGB, SAR, multispectral optical and optical plus SAR records.</desc><rect x="0" y="0" width="1120" height="620" rx="0" fill="#FFFFFF" stroke="none"/><text x="40" y="42" fill="#172B4D" font-size="28" font-weight="700" text-anchor="start">Task accuracy and sensor performance</text>
+<text x="40" y="74" fill="#607086" font-size="17" font-weight="400" text-anchor="start">3,000 test records · left, classification accuracy · right, token F1 by input type</text>
+<line x1="225" y1="110" x2="225" y2="485" stroke="#E4EAF2" stroke-width="1" />
+<text x="225" y="515" fill="#607086" font-size="14" font-weight="400" text-anchor="middle">0%</text>
+<line x1="286.25" y1="110" x2="286.25" y2="485" stroke="#E4EAF2" stroke-width="1" />
+<text x="286.25" y="515" fill="#607086" font-size="14" font-weight="400" text-anchor="middle">25%</text>
+<line x1="347.5" y1="110" x2="347.5" y2="485" stroke="#E4EAF2" stroke-width="1" />
+<text x="347.5" y="515" fill="#607086" font-size="14" font-weight="400" text-anchor="middle">50%</text>
+<line x1="408.75" y1="110" x2="408.75" y2="485" stroke="#E4EAF2" stroke-width="1" />
+<text x="408.75" y="515" fill="#607086" font-size="14" font-weight="400" text-anchor="middle">75%</text>
+<line x1="470" y1="110" x2="470" y2="485" stroke="#E4EAF2" stroke-width="1" />
+<text x="470" y="515" fill="#607086" font-size="14" font-weight="400" text-anchor="middle">100%</text>
+<text x="610" y="112" fill="#607086" font-size="16" font-weight="600" text-anchor="middle">RGB</text>
+<text x="746" y="112" fill="#607086" font-size="16" font-weight="600" text-anchor="middle">SAR</text>
+<text x="882" y="112" fill="#607086" font-size="16" font-weight="600" text-anchor="middle">Optical MS</text>
+<text x="1018" y="112" fill="#607086" font-size="16" font-weight="600" text-anchor="middle">Optical + SAR</text>
+<text x="225" y="100" fill="#607086" font-size="17" font-weight="600" text-anchor="start">Classification · n = 373</text>
+<text x="40" y="151" fill="#257DE0" font-size="18" font-weight="600" text-anchor="start">Qwen v1</text>
+<rect x="225" y="133" width="208.2171581769437" height="25" rx="4" fill="#257DE0" stroke="none"/>
+<text x="442.2171581769437" y="152" fill="#257DE0" font-size="16" font-weight="600" text-anchor="start">85.0</text>
+<rect x="547" y="129" width="126" height="37" rx="5" fill="hsl(210, 65%, 67.04583383258219%)" stroke="#FFFFFF"/>
+<text x="610" y="153" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.599</text>
+<rect x="683" y="129" width="126" height="37" rx="5" fill="hsl(210, 65%, 53.674680168676176%)" stroke="#FFFFFF"/>
+<text x="746" y="153" fill="#FFFFFF" font-size="17" font-weight="600" text-anchor="middle">0.867</text>
+<rect x="819" y="129" width="126" height="37" rx="5" fill="hsl(210, 65%, 72.30102047395035%)" stroke="#FFFFFF"/>
+<text x="882" y="153" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.494</text>
+<rect x="955" y="129" width="126" height="37" rx="5" fill="hsl(210, 65%, 72.45645496783293%)" stroke="#FFFFFF"/>
+<text x="1018" y="153" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.491</text>
+<text x="40" y="199" fill="#257DE0" font-size="18" font-weight="600" text-anchor="start">Qwen v2</text>
+<rect x="225" y="181" width="214.78552278820376" height="25" rx="4" fill="#257DE0" stroke="none"/>
+<text x="448.78552278820376" y="200" fill="#257DE0" font-size="16" font-weight="600" text-anchor="start">87.7</text>
+<rect x="547" y="177" width="126" height="37" rx="5" fill="hsl(210, 65%, 67.21148059132689%)" stroke="#FFFFFF"/>
+<text x="610" y="201" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.596</text>
+<rect x="683" y="177" width="126" height="37" rx="5" fill="hsl(210, 65%, 53.855336160216616%)" stroke="#FFFFFF"/>
+<text x="746" y="201" fill="#FFFFFF" font-size="17" font-weight="600" text-anchor="middle">0.863</text>
+<rect x="819" y="177" width="126" height="37" rx="5" fill="hsl(210, 65%, 72.54002560175026%)" stroke="#FFFFFF"/>
+<text x="882" y="201" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.489</text>
+<rect x="955" y="177" width="126" height="37" rx="5" fill="hsl(210, 65%, 72.2206739783461%)" stroke="#FFFFFF"/>
+<text x="1018" y="201" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.496</text>
+<text x="40" y="247" fill="#257DE0" font-size="18" font-weight="600" text-anchor="start">Qwen v3</text>
+<rect x="225" y="229" width="206.9034852546917" height="25" rx="4" fill="#257DE0" stroke="none"/>
+<text x="440.9034852546917" y="248" fill="#257DE0" font-size="16" font-weight="600" text-anchor="start">84.5</text>
+<rect x="547" y="225" width="126" height="37" rx="5" fill="hsl(210, 65%, 67.4603133767176%)" stroke="#FFFFFF"/>
+<text x="610" y="249" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.591</text>
+<rect x="683" y="225" width="126" height="37" rx="5" fill="hsl(210, 65%, 53.643541673929775%)" stroke="#FFFFFF"/>
+<text x="746" y="249" fill="#FFFFFF" font-size="17" font-weight="600" text-anchor="middle">0.867</text>
+<rect x="819" y="225" width="126" height="37" rx="5" fill="hsl(210, 65%, 72.53461005949129%)" stroke="#FFFFFF"/>
+<text x="882" y="249" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.489</text>
+<rect x="955" y="225" width="126" height="37" rx="5" fill="hsl(210, 65%, 72.95413523958621%)" stroke="#FFFFFF"/>
+<text x="1018" y="249" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.481</text>
+<text x="40" y="295" fill="#257DE0" font-size="18" font-weight="600" text-anchor="start">Qwen v4</text>
+<rect x="225" y="277" width="88.67292225201072" height="25" rx="4" fill="#257DE0" stroke="none"/>
+<text x="322.6729222520107" y="296" fill="#257DE0" font-size="16" font-weight="600" text-anchor="start">36.2</text>
+<rect x="547" y="273" width="126" height="37" rx="5" fill="hsl(210, 65%, 74.88040419842139%)" stroke="#FFFFFF"/>
+<text x="610" y="297" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.442</text>
+<rect x="683" y="273" width="126" height="37" rx="5" fill="hsl(210, 65%, 59.80641924487081%)" stroke="#FFFFFF"/>
+<text x="746" y="297" fill="#FFFFFF" font-size="17" font-weight="600" text-anchor="middle">0.744</text>
+<rect x="819" y="273" width="126" height="37" rx="5" fill="hsl(210, 65%, 72.58085685850611%)" stroke="#FFFFFF"/>
+<text x="882" y="297" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.488</text>
+<rect x="955" y="273" width="126" height="37" rx="5" fill="hsl(210, 65%, 72.14497441406559%)" stroke="#FFFFFF"/>
+<text x="1018" y="297" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.497</text>
+<text x="40" y="343" fill="#F47230" font-size="18" font-weight="600" text-anchor="start">InternVL v1</text>
+<rect x="225" y="325" width="216.09919571045577" height="25" rx="4" fill="#F47230" stroke="none"/>
+<text x="450.0991957104558" y="344" fill="#F47230" font-size="16" font-weight="600" text-anchor="start">88.2</text>
+<rect x="547" y="321" width="126" height="37" rx="5" fill="hsl(210, 65%, 64.84922835212328%)" stroke="#FFFFFF"/>
+<text x="610" y="345" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.643</text>
+<rect x="683" y="321" width="126" height="37" rx="5" fill="hsl(210, 65%, 53.04430428711702%)" stroke="#FFFFFF"/>
+<text x="746" y="345" fill="#FFFFFF" font-size="17" font-weight="600" text-anchor="middle">0.879</text>
+<rect x="819" y="321" width="126" height="37" rx="5" fill="hsl(210, 65%, 71.7840702112911%)" stroke="#FFFFFF"/>
+<text x="882" y="345" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.504</text>
+<rect x="955" y="321" width="126" height="37" rx="5" fill="hsl(210, 65%, 71.10179642566717%)" stroke="#FFFFFF"/>
+<text x="1018" y="345" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.518</text>
+<text x="40" y="391" fill="#F47230" font-size="18" font-weight="600" text-anchor="start">InternVL v2</text>
+<rect x="225" y="373" width="220.0402144772118" height="25" rx="4" fill="#F47230" stroke="none"/>
+<text x="454.0402144772118" y="392" fill="#F47230" font-size="16" font-weight="600" text-anchor="start">89.8</text>
+<rect x="547" y="369" width="126" height="37" rx="5" fill="hsl(210, 65%, 64.87316022093155%)" stroke="#FFFFFF"/>
+<text x="610" y="393" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.643</text>
+<rect x="683" y="369" width="126" height="37" rx="5" fill="hsl(210, 65%, 53.051084664775715%)" stroke="#FFFFFF"/>
+<text x="746" y="393" fill="#FFFFFF" font-size="17" font-weight="600" text-anchor="middle">0.879</text>
+<rect x="819" y="369" width="126" height="37" rx="5" fill="hsl(210, 65%, 71.71433804088113%)" stroke="#FFFFFF"/>
+<text x="882" y="393" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.506</text>
+<rect x="955" y="369" width="126" height="37" rx="5" fill="hsl(210, 65%, 71.10070969270718%)" stroke="#FFFFFF"/>
+<text x="1018" y="393" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.518</text>
+<text x="40" y="439" fill="#F47230" font-size="18" font-weight="600" text-anchor="start">InternVL v3</text>
+<rect x="225" y="421" width="206.2466487935657" height="25" rx="4" fill="#F47230" stroke="none"/>
+<text x="440.24664879356567" y="440" fill="#F47230" font-size="16" font-weight="600" text-anchor="start">84.2</text>
+<rect x="547" y="417" width="126" height="37" rx="5" fill="hsl(210, 65%, 65.2267381475763%)" stroke="#FFFFFF"/>
+<text x="610" y="441" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.635</text>
+<rect x="683" y="417" width="126" height="37" rx="5" fill="hsl(210, 65%, 53.61024848818641%)" stroke="#FFFFFF"/>
+<text x="746" y="441" fill="#FFFFFF" font-size="17" font-weight="600" text-anchor="middle">0.868</text>
+<rect x="819" y="417" width="126" height="37" rx="5" fill="hsl(210, 65%, 72.218542544993%)" stroke="#FFFFFF"/>
+<text x="882" y="441" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.496</text>
+<rect x="955" y="417" width="126" height="37" rx="5" fill="hsl(210, 65%, 71.74764241880649%)" stroke="#FFFFFF"/>
+<text x="1018" y="441" fill="#172B4D" font-size="17" font-weight="600" text-anchor="middle">0.505</text>
+<text x="40" y="559" fill="#172B4D" font-size="19" font-weight="650" text-anchor="start">v2 has the highest saved classification accuracy in both families.</text>
+<text x="40" y="590" fill="#607086" font-size="16" font-weight="400" text-anchor="start">Qwen v4 uses paired-only training. Missing InternVL v4 results are omitted.</text></svg>

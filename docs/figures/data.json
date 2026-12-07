@@ -1,0 +1,349 @@
+{
+  "description": "Values plotted in the main README, extracted from the linked per-run evaluation and ablation summaries. Ablation means use only rgb_sar_paired rows and are weighted by n.",
+  "models": [
+    "qwen",
+    "internvl"
+  ],
+  "results": [
+    {
+      "model": "qwen",
+      "version": "v1",
+      "source": "outputs/qwen_eval_v1/metrics_summary.json",
+      "n_examples": 3000,
+      "classification_accuracy": 0.8498659517426274,
+      "overall_token_f1": 0.6568840045403063,
+      "by_modality": {
+        "sar": {
+          "exact_match": 0.24969987995198079,
+          "token_f1": 0.8665063966264764,
+          "count": 833
+        },
+        "optical_ms": {
+          "exact_match": 0.1296875,
+          "token_f1": 0.493979590520993,
+          "accuracy": 0.7766990291262136,
+          "bleu4": 0.11553607584286858,
+          "rouge_l": 0.33480366061080913,
+          "count": 649
+        },
+        "rgb": {
+          "accuracy": 0.8777777777777778,
+          "exact_match": 0.40744797371303393,
+          "bleu4": 0.19211604853421524,
+          "rouge_l": 0.44018235406363393,
+          "token_f1": 0.5990833233483563,
+          "count": 1206
+        },
+        "rgb_sar_paired": {
+          "exact_match": 0.0033222591362126247,
+          "token_f1": 0.49087090064334143,
+          "bleu4": 0.11968723798204789,
+          "rouge_l": 0.3376135631450983,
+          "count": 312
+        }
+      }
+    },
+    {
+      "model": "qwen",
+      "version": "v2",
+      "source": "outputs/qwen_eval_v2/metrics_summary.json",
+      "n_examples": 3000,
+      "classification_accuracy": 0.8766756032171582,
+      "overall_token_f1": 0.6541668655375472,
+      "by_modality": {
+        "sar": {
+          "exact_match": 0.24729891956782712,
+          "token_f1": 0.8628932767956677,
+          "count": 833
+        },
+        "optical_ms": {
+          "exact_match": 0.1375,
+          "token_f1": 0.4891994879649948,
+          "accuracy": 0.8155339805825242,
+          "bleu4": 0.09381226309979793,
+          "rouge_l": 0.33394936393197594,
+          "count": 649
+        },
+        "rgb": {
+          "accuracy": 0.9,
+          "exact_match": 0.41621029572836804,
+          "bleu4": 0.1709348920672268,
+          "rouge_l": 0.41899978827287365,
+          "token_f1": 0.5957703881734622,
+          "count": 1206
+        },
+        "rgb_sar_paired": {
+          "exact_match": 0.006644518272425249,
+          "token_f1": 0.49558652043307794,
+          "bleu4": 0.11310510402088535,
+          "rouge_l": 0.34066275603906476,
+          "count": 312
+        }
+      }
+    },
+    {
+      "model": "qwen",
+      "version": "v3",
+      "source": "outputs/qwen_eval_v3/metrics_summary.json",
+      "n_examples": 3000,
+      "classification_accuracy": 0.8445040214477212,
+      "overall_token_f1": 0.6524258251972761,
+      "by_modality": {
+        "sar": {
+          "exact_match": 0.2845138055222089,
+          "token_f1": 0.8671291665214045,
+          "count": 833
+        },
+        "optical_ms": {
+          "exact_match": 0.1265625,
+          "token_f1": 0.4893077988101742,
+          "accuracy": 0.7766990291262136,
+          "bleu4": 0.06725190942085668,
+          "rouge_l": 0.2942983620700778,
+          "count": 649
+        },
+        "rgb": {
+          "accuracy": 0.8703703703703703,
+          "exact_match": 0.3964950711938664,
+          "bleu4": 0.1851774713757737,
+          "rouge_l": 0.434190116064295,
+          "token_f1": 0.590793732465648,
+          "count": 1206
+        },
+        "rgb_sar_paired": {
+          "exact_match": 0.0033222591362126247,
+          "token_f1": 0.48091729520827586,
+          "bleu4": 0.1496153024817492,
+          "rouge_l": 0.3375908969088319,
+          "count": 312
+        }
+      }
+    },
+    {
+      "model": "qwen",
+      "version": "v4",
+      "source": "outputs/qwen_eval_v4/metrics_summary.json",
+      "n_examples": 3000,
+      "classification_accuracy": 0.36193029490616624,
+      "overall_token_f1": 0.5687086900413638,
+      "by_modality": {
+        "sar": {
+          "exact_match": 0,
+          "token_f1": 0.7438716151025838,
+          "count": 833
+        },
+        "optical_ms": {
+          "exact_match": 0.03125,
+          "token_f1": 0.488382862829878,
+          "accuracy": 0.17475728155339806,
+          "bleu4": 0.14182340210359892,
+          "rouge_l": 0.3600423427418993,
+          "count": 649
+        },
+        "rgb": {
+          "accuracy": 0.43333333333333335,
+          "exact_match": 0.20372398685651696,
+          "bleu4": 0.015923770891891377,
+          "rouge_l": 0.1715577059391083,
+          "token_f1": 0.4423919160315723,
+          "count": 1206
+        },
+        "rgb_sar_paired": {
+          "exact_match": 0.006644518272425249,
+          "token_f1": 0.49710051171868835,
+          "bleu4": 0.09119397083139988,
+          "rouge_l": 0.3252861548070948,
+          "count": 312
+        }
+      }
+    },
+    {
+      "model": "internvl",
+      "version": "v1",
+      "source": "outputs/internvl_eval_v1/metrics_summary.json",
+      "n_examples": 3000,
+      "classification_accuracy": 0.8820375335120644,
+      "overall_token_f1": 0.6795536237755162,
+      "by_modality": {
+        "sar": {
+          "exact_match": 0.3457382953181273,
+          "token_f1": 0.8791139142576595,
+          "count": 833
+        },
+        "optical_ms": {
+          "exact_match": 0.1421875,
+          "token_f1": 0.5043185957741783,
+          "accuracy": 0.8640776699029126,
+          "bleu4": 0.1125494582181344,
+          "rouge_l": 0.32449303668959345,
+          "count": 649
+        },
+        "rgb": {
+          "accuracy": 0.8888888888888888,
+          "exact_match": 0.43263964950711936,
+          "bleu4": 0.21702263228048876,
+          "rouge_l": 0.45810645800939137,
+          "token_f1": 0.6430154329575343,
+          "count": 1206
+        },
+        "rgb_sar_paired": {
+          "exact_match": 0.013289036544850499,
+          "token_f1": 0.5179640714866565,
+          "bleu4": 0.1533331792681998,
+          "rouge_l": 0.3704688767334968,
+          "count": 312
+        }
+      }
+    },
+    {
+      "model": "internvl",
+      "version": "v2",
+      "source": "outputs/internvl_eval_v2/metrics_summary.json",
+      "n_examples": 3000,
+      "classification_accuracy": 0.8981233243967829,
+      "overall_token_f1": 0.6796982826856081,
+      "by_modality": {
+        "sar": {
+          "exact_match": 0.3385354141656663,
+          "token_f1": 0.8789783067044857,
+          "count": 833
+        },
+        "optical_ms": {
+          "exact_match": 0.1421875,
+          "token_f1": 0.5057132391823773,
+          "accuracy": 0.8640776699029126,
+          "bleu4": 0.13750475421915584,
+          "rouge_l": 0.35463321857264307,
+          "count": 649
+        },
+        "rgb": {
+          "accuracy": 0.9111111111111111,
+          "exact_match": 0.4370208105147864,
+          "bleu4": 0.20797801067082755,
+          "rouge_l": 0.4517979691265032,
+          "token_f1": 0.642536795581369,
+          "count": 1206
+        },
+        "rgb_sar_paired": {
+          "exact_match": 0.013289036544850499,
+          "token_f1": 0.5179858061458563,
+          "bleu4": 0.155883745000918,
+          "rouge_l": 0.3995439250809118,
+          "count": 312
+        }
+      }
+    },
+    {
+      "model": "internvl",
+      "version": "v3",
+      "source": "outputs/internvl_eval_v3/metrics_summary.json",
+      "n_examples": 3000,
+      "classification_accuracy": 0.8418230563002681,
+      "overall_token_f1": 0.6696842927029157,
+      "by_modality": {
+        "sar": {
+          "exact_match": 0.33373349339735897,
+          "token_f1": 0.8677950302362719,
+          "count": 833
+        },
+        "optical_ms": {
+          "exact_match": 0.1296875,
+          "token_f1": 0.49562914910013994,
+          "accuracy": 0.7572815533980582,
+          "bleu4": 0.08909674094733987,
+          "rouge_l": 0.2832764598586375,
+          "count": 649
+        },
+        "rgb": {
+          "accuracy": 0.8740740740740741,
+          "exact_match": 0.4304490690032859,
+          "bleu4": 0.1769221541315425,
+          "rouge_l": 0.42151863635669673,
+          "token_f1": 0.635465237048474,
+          "count": 1206
+        },
+        "rgb_sar_paired": {
+          "exact_match": 0.0033222591362126247,
+          "token_f1": 0.5050471516238701,
+          "bleu4": 0.13195045571904232,
+          "rouge_l": 0.3384683505610313,
+          "count": 312
+        }
+      }
+    }
+  ],
+  "paired_ablations": [
+    {
+      "model": "qwen",
+      "version": "zero_shot",
+      "path": "outputs/ablation_qwen/zero_shot/test1_summary.json",
+      "n": 168,
+      "full": 0.2716064716446122,
+      "blank": 0.23542915586673155,
+      "delta": 0.0361773157778807
+    },
+    {
+      "model": "qwen",
+      "version": "v1",
+      "path": "outputs/ablation_qwen/v1/test1_summary.json",
+      "n": 168,
+      "full": 0.4805237218717179,
+      "blank": 0.4869410363417866,
+      "delta": -0.006417314470068706
+    },
+    {
+      "model": "qwen",
+      "version": "v2",
+      "path": "outputs/ablation_qwen/v2/test1_summary.json",
+      "n": 168,
+      "full": 0.4753790607107803,
+      "blank": 0.47429093045384296,
+      "delta": 0.0010881302569373755
+    },
+    {
+      "model": "qwen",
+      "version": "v3",
+      "path": "outputs/ablation_qwen/v3/test1_summary.json",
+      "n": 168,
+      "full": 0.4840138852256965,
+      "blank": 0.4782127371849857,
+      "delta": 0.005801148040710775
+    },
+    {
+      "model": "internvl",
+      "version": "zero_shot",
+      "path": "outputs/ablation_internvl/zero_shot/test1_summary.json",
+      "n": 168,
+      "full": 0.38018496018991865,
+      "blank": 0.3771505678033846,
+      "delta": 0.0030343923865340555
+    },
+    {
+      "model": "internvl",
+      "version": "v1",
+      "path": "outputs/ablation_internvl/v1/test1_summary.json",
+      "n": 168,
+      "full": 0.5036926538724793,
+      "blank": 0.49900468315920643,
+      "delta": 0.004687970713272818
+    },
+    {
+      "model": "internvl",
+      "version": "v2",
+      "path": "outputs/ablation_internvl/v2/test1_summary.json",
+      "n": 168,
+      "full": 0.5115537324016631,
+      "blank": 0.49874023063887035,
+      "delta": 0.012813501762792794
+    },
+    {
+      "model": "internvl",
+      "version": "v3",
+      "path": "outputs/ablation_internvl/v3/test1_summary.json",
+      "n": 168,
+      "full": 0.506575944522312,
+      "blank": 0.49764270881774925,
+      "delta": 0.008933235704562644
+    }
+  ]
+}

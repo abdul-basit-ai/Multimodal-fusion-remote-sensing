@@ -21,7 +21,7 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Publish and verify the centered main README opening.
 
-- [ ] Generate the result and architecture figures.
+- [x] Generate the result and architecture figures.
 - [ ] Publish and verify the revised README and source links.
 
 ## Decisions
@@ -35,4 +35,4 @@ Present the modality-use research question, experimental variants, saved results
 
 The centered main README opening was published and verified on `master`. Only Markdown alignment was changed in the README.
 
-Reviewed the current README, metrics, ablation summaries, training scripts, and AI-Bio style sources. Figure preparation is underway.
+Reviewed the current README, metrics, ablation summaries, training scripts, and AI-Bio style sources. Four coordinated SVG figures and their source data are prepared. Numerical aggregation, SVG structure, and README path checks passed. Publishing and read-back verification are pending.
