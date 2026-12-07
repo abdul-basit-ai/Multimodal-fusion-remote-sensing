@@ -21,6 +21,8 @@ Present the modality-use research question, experimental variants, saved results
 
 - Create a short experiment animation in the clean white, blue, orange, teal, and purple style of the AI-Bio clip, then embed a compact preview near the README opening.
 
+- Retain the original 1280 × 720 media resolution and improve the readable size of the README animation.
+
 ## Owners
 
 - Codex owns the README layout and verification.
@@ -43,6 +45,8 @@ Present the modality-use research question, experimental variants, saved results
 - [x] Render and inspect the experiment animation and preview.
 - [x] Publish and verify the README video embedding.
 
+- [ ] Replace and verify the full-resolution animation assets.
+
 ## Decisions
 
 - Center the title and any opening subtitle, badges, or quick links. Preserve the wording and use the existing alignment for the remaining content.
@@ -57,6 +61,8 @@ Present the modality-use research question, experimental variants, saved results
 - Replace the ten-badge layout with four short badges for data size, LoRA rank, GPU configuration, and code license, using one row without forced breaks.
 
 - Use repository scores for the quantitative scenes and label the example question and answer as illustrative. The user approved Vercel rendering access after local execution failed.
+
+- The first export downscaled the MP4 to 960 × 540 and GIF to 480 × 270. Remove spatial downscaling, retain the original 24 fps MP4, and use a full-resolution GIF with a 960 px README display width.
 
 ## State
 
