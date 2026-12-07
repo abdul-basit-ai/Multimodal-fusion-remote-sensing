@@ -28,7 +28,7 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Publish and verify the architecture section at the top of the README.
 
-- [ ] Publish and verify the introductory paragraphs before Experiment architecture.
+- [x] Publish and verify the introductory paragraphs before Experiment architecture.
 
 ## Decisions
 
@@ -46,3 +46,5 @@ The centered main README opening was published and verified on `master`. Only Ma
 Reviewed the current README, metrics, ablation summaries, training scripts, and AI-Bio style sources. Four coordinated SVG figures and their source data are prepared. Numerical aggregation, SVG structure, and README path checks passed. Published on master and verified by reading back all four figures, their data, and the README. Internal paths and README navigation anchors passed checks.
 
 Experiment architecture now follows the centered opening and precedes the problem statement and results. Navigation and figure numbers follow the new order. Published and verified on master.
+
+Verified on master that the header is followed by the problem, remote sensing motivation, approach, architecture, and results in that order.
