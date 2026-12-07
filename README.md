@@ -6,9 +6,25 @@
 
 Qwen · InternVL · EarthDial-Mini · Optical imagery + SAR + text
 
-[Results](#results-at-a-glance) · [Experiment architecture](#experiment-architecture) · [Image contribution](#what-changes-when-we-blank-the-images) · [Dataset](#earthdial-mini) · [Reproduce](#reproduce)
+[Experiment architecture](#experiment-architecture) · [Results](#results-at-a-glance) · [Image contribution](#what-changes-when-we-blank-the-images) · [Dataset](#earthdial-mini) · [Reproduce](#reproduce)
 
 </div>
+
+## Experiment architecture
+
+![Sensor inputs, metadata, sampling policy, and adaptation for zero-shot and variants v1 through v4, followed by input-removal evaluation conditions.](docs/figures/experiment-architecture.svg)
+
+**Fig. 1.** The top row illustrates the sensor inputs. The shared vision–language path is a conceptual view of image encoding, token assembly, and answer generation. Each training recipe receives the question and the image paths available for that record. Paired records contain optical and SAR images together. The bottom row shows the controlled input removals used at evaluation. Sensor tiles are schematic illustrations.
+
+| Version | What changes | Question it tests |
+| --- | --- | --- |
+| Zero-shot | Evaluate the pretrained checkpoint | What does the base model already accomplish? |
+| v1 | Mixed-sensor training, metadata stripped from the question | How much does visual instruction tuning help? |
+| v2 | Include sensor, resolution, location, date, and available metadata | Does contextual information improve answers? |
+| v3 | Sample paired optical–SAR training examples about three times as often | Does emphasizing paired data improve fusion? |
+| v4 | Train on a larger paired-only dataset | Does specialization improve paired reasoning at the cost of broader tasks? |
+
+The active scripts specify **Qwen2.5-VL-7B-Instruct** and **InternVL3.5-8B**, using **LoRA rank 32 and alpha 64**. Saved v4 evaluation metrics are available for Qwen. The older InternVL overview names InternVL2-26B, while the active utilities load InternVL3.5-8B. [Qwen v1](scripts_qwen/finetune_v1.py) · [v2](scripts_qwen/finetune_v2.py) · [v3](scripts_qwen/finetune_v3.py) · [v4](scripts_qwen/finetune_v4.py) · [InternVL configuration](scripts_internvl/internvl_common.py)
 
 **The problem.** A model can accept several modalities and still answer from a narrow part of its input. Language patterns, dataset regularities, and knowledge learned during pretraining can all provide shortcuts. Studies of language priors and modality bias motivate asking how much visual evidence contributes to an answer. [VLind-Bench](https://aclanthology.org/2025.naacl-findings.231/) · [Modality bias and preference optimization](https://openaccess.thecvf.com/content/CVPR2025/html/Zhang_Debiasing_Multimodal_Large_Language_Models_via_Noise-Aware_Preference_Optimization_CVPR_2025_paper.html)
 
@@ -27,23 +43,7 @@ Qwen · InternVL · EarthDial-Mini · Optical imagery + SAR + text
 
 ![Full-input paired token F1 before and after fine-tuning, with Qwen in blue and InternVL in orange.](docs/figures/paired-performance.svg)
 
-**Fig. 1.** Each checkpoint is evaluated on 168 paired records, with the full optical–SAR input. The plot uses task-count-weighted token F1 from the ablation summaries. Its zero-shot and fine-tuned points share the same evaluation scope. [Qwen summaries](outputs/ablation_qwen/) · [InternVL summaries](outputs/ablation_internvl/)
-
-## Experiment architecture
-
-![Sensor inputs, metadata, sampling policy, and adaptation for zero-shot and variants v1 through v4, followed by input-removal evaluation conditions.](docs/figures/experiment-architecture.svg)
-
-**Fig. 2.** The top row illustrates the sensor inputs. The shared vision–language path is a conceptual view of image encoding, token assembly, and answer generation. Each training recipe receives the question and the image paths available for that record. Paired records contain optical and SAR images together. The bottom row shows the controlled input removals used at evaluation. Sensor tiles are schematic illustrations.
-
-| Version | What changes | Question it tests |
-| --- | --- | --- |
-| Zero-shot | Evaluate the pretrained checkpoint | What does the base model already accomplish? |
-| v1 | Mixed-sensor training, metadata stripped from the question | How much does visual instruction tuning help? |
-| v2 | Include sensor, resolution, location, date, and available metadata | Does contextual information improve answers? |
-| v3 | Sample paired optical–SAR training examples about three times as often | Does emphasizing paired data improve fusion? |
-| v4 | Train on a larger paired-only dataset | Does specialization improve paired reasoning at the cost of broader tasks? |
-
-The active scripts specify **Qwen2.5-VL-7B-Instruct** and **InternVL3.5-8B**, using **LoRA rank 32 and alpha 64**. Saved v4 evaluation metrics are available for Qwen. The older InternVL overview names InternVL2-26B, while the active utilities load InternVL3.5-8B. [Qwen v1](scripts_qwen/finetune_v1.py) · [v2](scripts_qwen/finetune_v2.py) · [v3](scripts_qwen/finetune_v3.py) · [v4](scripts_qwen/finetune_v4.py) · [InternVL configuration](scripts_internvl/internvl_common.py)
+**Fig. 2.** Each checkpoint is evaluated on 168 paired records, with the full optical–SAR input. The plot uses task-count-weighted token F1 from the ablation summaries. Its zero-shot and fine-tuned points share the same evaluation scope. [Qwen summaries](outputs/ablation_qwen/) · [InternVL summaries](outputs/ablation_internvl/)
 
 ## Test-set performance
 
