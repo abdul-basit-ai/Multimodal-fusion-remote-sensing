@@ -2,12 +2,16 @@
 
 ## Goal
 
-Center the main README opening.
+Present the modality-use research question, experimental variants, saved results, and new figures in the main README.
 
 ## Current instructions
 
 - Match the centered AI-Bio-Hackathon header in the main README.
 - Maintain one worklog at the repository root.
+
+- Explain language, dataset, and model priors as the motivation for the remote sensing study.
+- Build coordinated result plots and an experiment architecture figure in the AI-Bio visual style.
+- Use the per-run metrics and actual training scripts to describe versions.
 
 ## Owners
 
@@ -17,10 +21,18 @@ Center the main README opening.
 
 - [x] Publish and verify the centered main README opening.
 
+- [ ] Generate the result and architecture figures.
+- [ ] Publish and verify the revised README and source links.
+
 ## Decisions
 
 - Center the title and any opening subtitle, badges, or quick links. Preserve the wording and use the existing alignment for the remaining content.
 
+- The active scripts define v1 without metadata, v2 with metadata, v3 with paired oversampling, and v4 with paired-only training. Input-removal ablations are evaluation conditions. The README will explain both performance gains and measured image contribution.
+- Use white figure backgrounds, blue and orange model colors, pastel sensor inputs, and directly labelled values inspired by the AI-Bio figure sources.
+
 ## State
 
 The centered main README opening was published and verified on `master`. Only Markdown alignment was changed in the README.
+
+Reviewed the current README, metrics, ablation summaries, training scripts, and AI-Bio style sources. Figure preparation is underway.
