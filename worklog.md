@@ -52,7 +52,7 @@ Present the modality-use research question, experimental variants, saved results
 - [x] Replace the GIF embedding with the original MP4 URL and verify publication.
 - [x] Attachment upload cancelled by the user's request to remove the video.
 
-- [ ] Publish and verify removal of README video references.
+- [x] Publish and verify removal of README video references.
 
 ## Decisions
 
@@ -94,3 +94,5 @@ Rendered and inspected the original 1280 × 720 output. The MP4 retains 24 fps a
 Published and verified the original MP4 URL in place of the GIF. A GitHub attachment URL remains necessary for the native inline player.
 
 The user requested video removal and said they want no more. Remove the README video references and end video work.
+
+Published and verified the README with the video link, caption, and regeneration instructions removed.
