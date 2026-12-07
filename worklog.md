@@ -23,6 +23,8 @@ Present the modality-use research question, experimental variants, saved results
 
 - Retain the original 1280 × 720 media resolution and improve the readable size of the README animation.
 
+- Present the original MP4 directly in the README in place of the GIF.
+
 ## Owners
 
 - Codex owns the README layout and verification.
@@ -47,6 +49,9 @@ Present the modality-use research question, experimental variants, saved results
 
 - [x] Replace and verify the full-resolution animation assets.
 
+- [ ] Replace the GIF embedding with the original MP4 URL and verify publication.
+- [ ] Obtain a GitHub video attachment URL for an inline player.
+
 ## Decisions
 
 - Center the title and any opening subtitle, badges, or quick links. Preserve the wording and use the existing alignment for the remaining content.
@@ -63,6 +68,8 @@ Present the modality-use research question, experimental variants, saved results
 - Use repository scores for the quantitative scenes and label the example question and answer as illustrative. The user approved Vercel rendering access after local execution failed.
 
 - The first export downscaled the MP4 to 960 × 540 and GIF to 480 × 270. Remove spatial downscaling, retain the original 24 fps MP4, and use a full-resolution GIF with a 960 px README display width.
+
+- GitHub converts uploaded video attachment URLs into inline players. Repository MP4 URLs render as links. The connected GitHub tools do not expose attachment upload, so use the original MP4 URL while the attachment URL is pending.
 
 ## State
 
